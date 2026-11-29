@@ -98,7 +98,7 @@ const Base = {
 
       ${this.renderMapa(visiveis)}
 
-      <section class="base-radio ${radioAtivo ? 'online' : 'offline'}">
+      <section class="base-radio ${radioAtivo ? 'radio-online' : 'radio-offline'}">
         <div class="radio-aparelho" aria-hidden="true"><i></i><div class="radio-frequencia">${radioAtivo ? '87.9 FM' : '--.-'}</div><div class="radio-grade"></div></div>
         <div class="radio-conteudo">
           <header><div><span class="base-etiqueta">TRANSMISSÕES DIÁRIAS</span><h2>${radioAtivo ? 'Rádio em operação' : 'Só existe estática'}</h2></div>
@@ -120,28 +120,38 @@ const Base = {
         </div>` : '<p class="upgrade-ocultos">Os outros caminhos permanecem encobertos pela estática.</p>'}
       </section>
     </div>`;
+    requestAnimationFrame(() => BaseMapa3D.montar(this.upgrades, this.animando));
   },
 
   renderMapa(visiveis) {
-    const posicoes = {
-      radio: [51, 18, '⌁'], agua: [22, 31, '◒'], cozinha: [38, 57, '♨'], enfermaria: [28, 68, '+'],
-      gerador: [73, 39, 'ϟ'], defesas: [86, 68, '⌂'], oficina: [69, 67, '⚒'],
-      escuta: [58, 45, '◉'], investigacao: [54, 70, '⌕'], rastreador: [61, 27, '?'], guine: [15, 58, '?'], passagem: [81, 80, '?']
-    };
-    const marcadores = visiveis.filter(u => posicoes[u.chave] && (!u.secreto || u.revelado || Store.ehMestre)).map(u => {
-      const [x, y, icone] = posicoes[u.chave], nivel = Number(u.nivel || 0), ativo = this.animando === u.chave;
-      return `<div class="mapa-base-ponto ${nivel ? 'reparado' : 'avariado'} ${ativo ? 'reparo-ativo' : ''} ${u.secreto && !u.revelado ? 'sigiloso' : ''}"
-        style="--mx:${x}%;--my:${y}%" data-mapa-upgrade="${esc(u.chave)}">
-        <i>${icone}</i><span>${u.secreto && !u.revelado ? '???' : esc(u.nome)}</span><em>${nivel ? `Nível ${nivel}` : 'Avariado'}</em>
-        ${ativo ? '<b class="mapa-reparo-faíscas" aria-hidden="true"></b>' : ''}
-      </div>`;
+    const chavesVisiveis = new Set(visiveis.filter(u => !u.secreto || u.revelado || Store.ehMestre).map(u => u.chave));
+    const marcadores = BaseMapa3D.estacoes.map(estacao => {
+      const upgrades = estacao.chaves.map(chave => this.upgrades.find(u => u.chave === chave)).filter(Boolean);
+      const principal = upgrades.find(u => chavesVisiveis.has(u.chave));
+      if (!principal) return '';
+      const nivel = Math.max(0, ...upgrades.map(u => Number(u.nivel || 0)));
+      const ativo = estacao.chaves.includes(this.animando);
+      return `<button type="button" class="maquete-ponto ${nivel ? 'reparado' : 'avariado'} ${ativo ? 'reparo-ativo' : ''}"
+        data-maquete-ponto="${esc(estacao.id)}" data-mapa-upgrade="${esc(principal.chave)}" title="Ver ${esc(principal.nome)}">
+        <span>${esc(estacao.nome)}</span><em>${nivel ? 'OPERANDO' : 'DANIFICADO'}</em>
+      </button>`;
     }).join('');
     return `<section class="base-mapa-3d ${this.animando ? 'consertando' : ''}">
-      <header><div><span class="base-etiqueta">VISÃO DO TERRENO</span><h2>Mapa da Base</h2></div><p>As estruturas recuperadas ganham vida conforme as sucatas viram reparos.</p></header>
-      <div class="mapa-base-perspectiva"><div class="mapa-base-cenario">
-        <div class="mapa-base-grade" aria-hidden="true"></div>${marcadores}
-        <div class="mapa-base-legenda"><span><i class="avariado"></i>Avariado</span><span><i class="reparado"></i>Operando</span></div>
-      </div></div>
+      <header><div><span class="base-etiqueta">A CASA POR DENTRO</span><h2>O que ainda permanece</h2></div><p>Arraste a maquete para percorrer os cômodos. Cada reparo devolve alguma coisa à casa — e muda o que ela parece lembrar.</p></header>
+      <div class="base-maquete-moldura">
+        <div class="base-maquete-palco">
+          <canvas id="base-maquete" tabindex="0" aria-label="Maquete 3D do Sítio. Arraste para girar e use as setas para mudar a vista."></canvas>
+          <div class="base-maquete-nevoa" aria-hidden="true"></div>
+          <div class="base-maquete-marcadores">${marcadores}</div>
+        </div>
+        <footer><span>A casa não está vazia. Só está quieta.</span><div class="base-maquete-controles" aria-label="Controles da maquete">
+          <button type="button" data-maquete-esquerda aria-label="Girar para a esquerda">↶</button>
+          <button type="button" data-maquete-direita aria-label="Girar para a direita">↷</button>
+          <button type="button" data-maquete-menos aria-label="Afastar">−</button>
+          <button type="button" data-maquete-mais aria-label="Aproximar">+</button>
+          <button type="button" data-maquete-reset>Vista inicial</button>
+        </div></footer>
+      </div>
     </section>`;
   },
 
@@ -159,7 +169,7 @@ const Base = {
     const nivel = Number(u.nivel || 0), max = Number(u.nivel_max || 1), custo = Number(u.custo || 0) + nivel;
     const requisito = u.requisito ? this.upgrades.find(x => x.chave === u.requisito) : null;
     const bloqueado = !this.requisitoAtivo(u);
-    return `<article class="upgrade-card ${u.chave === 'radio' ? 'radio-raiz' : ''} ${nivel > 0 ? 'construido' : ''} ${bloqueado ? 'bloqueado' : ''} ${u.secreto ? 'secreto-mestre' : ''}">
+    return `<article class="upgrade-card ${u.chave === 'radio' ? 'radio-raiz' : ''} ${nivel > 0 ? 'construido' : ''} ${bloqueado ? 'bloqueado' : ''} ${u.secreto ? 'secreto-mestre' : ''}" data-upgrade-card="${esc(u.chave)}">
       <span class="upgrade-icone">${u.chave === 'radio' ? '◉' : (nivel > 0 ? '✓' : '◇')}</span>
       <div class="upgrade-cab"><h3>${esc(u.nome)}</h3><span>NÍVEL ${nivel}/${max}</span></div>
       <p>${esc(u.descricao)}</p>
@@ -214,6 +224,12 @@ const Base = {
 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-alternar-base]')) return Sobrevivencia.alternarBase();
+  const ponto = e.target.closest('[data-mapa-upgrade]');
+  if (ponto) {
+    const card = document.querySelector(`[data-upgrade-card="${CSS.escape(ponto.dataset.mapaUpgrade)}"]`);
+    if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.add('destacado'); setTimeout(() => card.classList.remove('destacado'), 1800); }
+    return;
+  }
   const construir = e.target.closest('[data-construir-upgrade]');
   if (construir) return Base.construir(construir.dataset.construirUpgrade);
   const revelar = e.target.closest('[data-revelar-upgrade]');
