@@ -240,9 +240,25 @@ textarea { resize: vertical; }
 .sobrevivencia-painel[hidden] { display: none; }
 .sobrevivencia-resumo { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
 .sobrevivencia-titulo { font-family: var(--display); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
-.sobrevivencia-estoque { display: flex; align-items: center; gap: 14px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.sobrevivencia-estoque span { white-space: nowrap; }
+.sobrevivencia-estoque { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+.recurso-controle { display: flex; align-items: center; gap: 5px; padding: 3px; border: 1px solid var(--linha); border-radius: 8px; background: var(--bg-2); }
+.recurso-controle span { min-width: 88px; text-align: center; white-space: nowrap; }
+.recurso-controle button { width: 27px; height: 27px; padding: 0; border: 0; border-radius: 6px; background: var(--painel-2); color: var(--texto-2); font: 600 17px var(--fonte); cursor: pointer; }
+.recurso-controle button:hover:not(:disabled) { color: var(--texto); background: var(--linha); }
+.recurso-controle button:disabled { display: none; }
 .sobrevivencia-estoque b { color: #8fd3ef; font-size: 17px; }
+.upgrades-base { margin: -4px 0 16px; padding: 16px; background: var(--painel); border: 1px solid var(--linha); border-left: 3px solid #a78643; border-radius: var(--raio-g); }
+.upgrades-base[hidden] { display: none; }
+.upgrades-base p { margin: 3px 0 0; }
+.upgrades-base-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 9px; margin-top: 14px; }
+.upgrade-base-card { padding: 12px; background: var(--bg-2); border: 1px solid var(--linha); border-radius: var(--raio); }
+.upgrade-base-card header { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.upgrade-base-card h3 { margin: 0; font-size: 14px; }
+.upgrade-base-card p { min-height: 38px; color: var(--texto-2); font-size: 12px; line-height: 1.45; }
+.upgrade-base-rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.upgrade-nivel { color: #d5b66a; font-size: 12px; font-weight: 600; }
+.upgrade-secreto { color: var(--roxo-cl); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.upgrades-vazio { margin-top: 14px !important; padding: 18px; text-align: center; color: var(--texto-3); border: 1px dashed var(--linha-2); border-radius: var(--raio); }
 .sobrevivencia-card {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
   border-top: 1px solid var(--linha); padding-top: 9px;
@@ -259,7 +275,8 @@ textarea { resize: vertical; }
 
 @media (max-width: 620px) {
   .sobrevivencia-painel { align-items: stretch; }
-  .sobrevivencia-estoque { width: 100%; justify-content: space-between; }
+  .sobrevivencia-estoque { width: 100%; display: grid; grid-template-columns: 1fr; }
+  .recurso-controle { justify-content: space-between; }
   .sobrevivencia-painel > .btn { width: 100%; }
 }
 

@@ -3,6 +3,8 @@
 const Sobrevivencia = {
   comidas: 0,
   aguas: 0,
+  sucatas: 2,
+  baseLiberada: false,
   hoje: '',
   consumos: new Map(),
   disponivel: false,
@@ -17,6 +19,8 @@ const Sobrevivencia = {
       if (Store.mesaId !== mesaId || carga !== this.carga) return;
       this.comidas = Number(dados.recursos?.comidas || 0);
       this.aguas = Number(dados.recursos?.aguas || 0);
+      this.sucatas = Number(dados.recursos?.sucatas ?? 2);
+      this.baseLiberada = dados.recursos?.base_liberada === true;
       this.hoje = dados.hoje || '';
       this.consumos = new Map((dados.consumos || []).map(c => [c.personagem_id, c]));
       this.disponivel = true;
@@ -30,7 +34,9 @@ const Sobrevivencia = {
 
   async recarregar() {
     await this.carregar(Store.mesaId);
+    if (typeof Base !== 'undefined') await Base.carregar(Store.mesaId);
     if (App.telaAtual === 'mesa') Mesa.render();
+    if (App.telaAtual === 'base') Base.render();
   },
 
   renderPainel() {
@@ -40,7 +46,12 @@ const Sobrevivencia = {
     if (painel.hidden) return;
     $('#sobrevivencia-comidas').textContent = this.comidas;
     $('#sobrevivencia-aguas').textContent = this.aguas;
-    $('#btn-sobrevivencia-configurar').hidden = !Store.ehMestre;
+    $('#sobrevivencia-sucatas').textContent = this.sucatas;
+    $$('[data-recurso]', painel).forEach(b => { b.disabled = !Store.ehMestre; });
+    const liberar = $('#btn-liberar-base');
+    liberar.hidden = !Store.ehMestre;
+    liberar.textContent = this.baseLiberada ? 'Ocultar Base dos jogadores' : 'Liberar Base para jogadores';
+    if (typeof Base !== 'undefined') Base.atualizarAcesso();
   },
 
   estado(personagemId) {
@@ -74,35 +85,28 @@ const Sobrevivencia = {
     </div>`;
   },
 
-  configurar() {
+  async ajustarRecurso(recurso, delta) {
+    if (!Store.ehMestre || !this.disponivel || !['comidas', 'aguas', 'sucatas'].includes(recurso)) return;
+    const chave = 'recurso:' + recurso;
+    if (this.processando.has(chave)) return;
+    this.processando.add(chave);
+    try {
+      const r = await Nuvem.ajustarRecursoSobrevivencia(Store.mesaId, recurso, delta);
+      this.aplicarResposta(r);
+      Mesa.render();
+    } catch (e) { toast('Não consegui ajustar: ' + (e.message || e), 'erro'); }
+    finally { this.processando.delete(chave); }
+  },
+
+  async alternarBase() {
     if (!Store.ehMestre || !this.disponivel) return;
-    Modal.abrir({
-      titulo: 'Ajustar mantimentos',
-      corpo: `<p class="dialogo">Defina quantas porções a mesa tem disponíveis. Cada registro diário desconta uma unidade.</p>
-        <div class="grade-2">
-          <label class="campo"><span>Comidas</span><input id="sob-comidas" type="number" min="0" max="1000000" step="1" value="${this.comidas}" required></label>
-          <label class="campo"><span>Águas</span><input id="sob-aguas" type="number" min="0" max="1000000" step="1" value="${this.aguas}" required></label>
-        </div>
-        <p id="sob-erro" class="auth-erro" role="alert"></p>`,
-      confirmar: 'Salvar estoque',
-      onConfirmar: async () => {
-        const comidas = $('#sob-comidas').valueAsNumber, aguas = $('#sob-aguas').valueAsNumber;
-        if (!Number.isSafeInteger(comidas) || !Number.isSafeInteger(aguas) || comidas < 0 || aguas < 0) {
-          $('#sob-erro').textContent = 'Use quantidades inteiras iguais ou maiores que zero.';
-          return false;
-        }
-        const botao = $('[data-modal-ok]'); botao.disabled = true;
-        try {
-          const r = await Nuvem.ajustarRecursosSobrevivencia(Store.mesaId, comidas, aguas);
-          this.aplicarResposta(r);
-          Mesa.render();
-          toast('Estoque de mantimentos atualizado.');
-        } catch (e) {
-          $('#sob-erro').textContent = 'Não consegui salvar: ' + (e.message || e);
-          return false;
-        } finally { botao.disabled = false; }
-      }
-    });
+    try {
+      const liberar = !this.baseLiberada;
+      const r = await Nuvem.definirBaseLiberada(Store.mesaId, liberar);
+      this.aplicarResposta(r);
+      await this.recarregar();
+      toast(this.baseLiberada ? 'Base liberada para os jogadores.' : 'Base ocultada dos jogadores.');
+    } catch (e) { toast('Não consegui alterar a Base: ' + (e.message || e), 'erro'); }
   },
 
   async marcar(personagemId, tipo) {
@@ -131,6 +135,8 @@ const Sobrevivencia = {
     if (r.hoje) this.hoje = r.hoje;
     if (r.comidas != null) this.comidas = Number(r.comidas);
     if (r.aguas != null) this.aguas = Number(r.aguas);
+    if (r.sucatas != null) this.sucatas = Number(r.sucatas);
+    if (r.base_liberada != null) this.baseLiberada = r.base_liberada === true;
     if (r.personagem_id) this.consumos.set(r.personagem_id, {
       personagem_id: r.personagem_id,
       alimentado_em: r.alimentado_em || null,
@@ -140,7 +146,9 @@ const Sobrevivencia = {
 };
 
 document.addEventListener('click', e => {
-  if (e.target.closest('#btn-sobrevivencia-configurar')) return Sobrevivencia.configurar();
+  if (e.target.closest('#btn-liberar-base')) return Sobrevivencia.alternarBase();
+  const recurso = e.target.closest('[data-recurso]');
+  if (recurso) return Sobrevivencia.ajustarRecurso(recurso.dataset.recurso, Number(recurso.dataset.delta));
   const botao = e.target.closest('[data-consumo]');
   const card = botao?.closest('#grid .card');
   if (botao && card) return Sobrevivencia.marcar(card.dataset.id, botao.dataset.consumo);

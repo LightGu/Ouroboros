@@ -270,7 +270,7 @@ const Nuvem = {
 
   async carregarSobrevivencia(mesaId) {
     const [recursos, consumos, hoje] = await Promise.all([
-      this.cliente.from('recursos_sobrevivencia').select('comidas, aguas').eq('mesa_id', mesaId).maybeSingle(),
+      this.cliente.from('recursos_sobrevivencia').select('comidas, aguas, sucatas, base_liberada').eq('mesa_id', mesaId).maybeSingle(),
       this.cliente.from('consumos_sobrevivencia').select('personagem_id, alimentado_em, hidratado_em').eq('mesa_id', mesaId),
       this.cliente.rpc('data_sobrevivencia_atual')
     ]);
@@ -295,6 +295,62 @@ const Nuvem = {
     const { data, error } = await this.cliente.rpc('definir_consumo_sobrevivencia', {
       p_personagem: personagemId, p_tipo: tipo, p_consumiu: consumiu
     });
+    if (error) throw error;
+    return data;
+  },
+
+  async ajustarRecursoSobrevivencia(mesaId, recurso, delta) {
+    const { data, error } = await this.cliente.rpc('ajustar_recurso_sobrevivencia', {
+      p_mesa: mesaId, p_recurso: recurso, p_delta: delta
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async definirBaseLiberada(mesaId, liberado) {
+    const { data, error } = await this.cliente.rpc('definir_base_liberada', {
+      p_mesa: mesaId, p_liberada: liberado
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async garantirUpgradesBase(mesaId) {
+    const { error } = await this.cliente.rpc('garantir_upgrades_base', { p_mesa: mesaId });
+    if (error) throw error;
+  },
+
+  async construirUpgradeBase(mesaId, chave) {
+    const { data, error } = await this.cliente.rpc('construir_upgrade_base', { p_mesa: mesaId, p_chave: chave });
+    if (error) throw error;
+    return data;
+  },
+
+  async revelarUpgradeBase(mesaId, chave) {
+    const { error } = await this.cliente.rpc('revelar_upgrade_base', { p_mesa: mesaId, p_chave: chave });
+    if (error) throw error;
+  },
+
+  async carregarBase(mesaId) {
+    const [upgrades, missoes] = await Promise.all([
+      this.cliente.from('upgrades_base').select('*').eq('mesa_id', mesaId).order('ordem'),
+      this.cliente.from('missoes_radio').select('*').eq('mesa_id', mesaId).order('criado_em', { ascending: false })
+    ]);
+    const erro = upgrades.error || missoes.error;
+    if (erro) throw erro;
+    return { upgrades: upgrades.data || [], missoes: missoes.data || [] };
+  },
+
+  async publicarMissaoRadio(mesaId, titulo, mensagem, prazo) {
+    const { data, error } = await this.cliente.rpc('publicar_missao_radio', {
+      p_mesa: mesaId, p_titulo: titulo, p_mensagem: mensagem, p_prazo: prazo
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async definirEstadoMissaoRadio(id, estado) {
+    const { data, error } = await this.cliente.rpc('definir_estado_missao_radio', { p_id: id, p_estado: estado });
     if (error) throw error;
     return data;
   },
@@ -824,6 +880,12 @@ const Nuvem = {
           () => aoMudar?.())
       .on('postgres_changes',
           { event: '*', schema: 'public', table: 'consumos_sobrevivencia', filter: `mesa_id=eq.${mesaId}` },
+          () => aoMudar?.())
+      .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'upgrades_base', filter: `mesa_id=eq.${mesaId}` },
+          () => aoMudar?.())
+      .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'missoes_radio', filter: `mesa_id=eq.${mesaId}` },
           () => aoMudar?.())
       .subscribe();
   },

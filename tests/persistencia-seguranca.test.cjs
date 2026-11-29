@@ -70,11 +70,11 @@ test('rolagens têm autoria do banco, limites e segredo exclusivo do mestre', ()
   assert.match(sql, /length\(trim\(NEW\.rotulo\)\) not between 1 and 200/);
 });
 
-test('versão publicada é 1.37 em todos os pontos', () => {
+test('versão publicada é 1.38 em todos os pontos', () => {
   const html = fs.readFileSync('public/index.html', 'utf8');
   const pacote = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  assert.match(html, /class="app-versao">v1\.37</);
-  assert.equal(pacote.version, '1.37.0');
+  assert.match(html, /class="app-versao">v1\.38</);
+  assert.equal(pacote.version, '1.38.0');
 });
 
 test('fome e sede usam estoque atômico, data local e permissões no banco', () => {
@@ -87,6 +87,15 @@ test('fome e sede usam estoque atômico, data local e permissões no banco', () 
   assert.match(sql, /Só o mestre pode desfazer um consumo/);
   assert.match(sql, /revoke all on public\.recursos_sobrevivencia, public\.consumos_sobrevivencia/);
   assert.match(sql, /alter publication supabase_realtime add table public\.consumos_sobrevivencia/);
+});
+
+test('sucatas começam em duas e upgrades só são liberados pelo mestre', () => {
+  const sql = fs.readFileSync('sql/migrations/v38-sucatas-upgrades-base.sql', 'utf8');
+  assert.match(sql, /sucatas integer not null default 2/);
+  assert.match(sql, /p_recurso not in \('comidas', 'aguas', 'sucatas'\)/);
+  assert.match(sql, /select sucatas into v_sucatas from public\.recursos_sobrevivencia where mesa_id = p_mesa for update/);
+  assert.match(sql, /if not public\.eh_mestre\(p_mesa\)/);
+  assert.match(sql, /revoke all on function public\.definir_base_liberada/);
 });
 
 

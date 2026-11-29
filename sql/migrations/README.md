@@ -22,3 +22,5 @@ Depois, aplique `v36-mensagens-locais-mestre-principal.sql` para devolver a aba
 local de mensagens exclusivamente ao Mestre Principal quando ele for o mestre da mesa.
 Depois, aplique `v37-fome-sede.sql` para adicionar o estoque compartilhado de comida e
 água e o registro diário de alimentação e hidratação de cada personagem.
+Depois, aplique `v38-sucatas-upgrades-base.sql` para iniciar cada mesa com duas sucatas,
+adicionar os upgrades da base e preparar as missões transmitidas pelo rádio.

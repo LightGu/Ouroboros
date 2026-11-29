@@ -203,7 +203,8 @@ instalação que já estava na v24, execute, em ordem, `sql/migrations/v25-integ
 `sql/migrations/v31-sistemas-dnd.sql`. Em seguida, aplique `v32-super-mestre.sql`,
 `v33-observacao-mesas.sql`, `v34-privacidade-mensagens-mestres.sql` e
 `v35-mensagens-e-compartilhamento-notas.sql` e
-`v36-mensagens-locais-mestre-principal.sql` e `v37-fome-sede.sql`, nesta ordem.
+`v36-mensagens-locais-mestre-principal.sql`, `v37-fome-sede.sql` e
+`v38-sucatas-upgrades-base.sql`, nesta ordem.
 
 - A versão visível fica no `public/index.html` e no `package.json`; cada fix publicado incrementa a versão.
 - `create table if not exists`, `drop policy if exists` antes de `create policy`

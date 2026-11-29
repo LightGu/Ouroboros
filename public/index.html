@@ -39,13 +39,14 @@
       <svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg>
     </button>
     <div>
-      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.37</span></div>
+      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.38</span></div>
       <p id="mesa-nome"></p>
     </div>
   </div>
 
   <nav class="abas" id="abas">
     <button class="aba ativa" data-aba="mesa">Mesa</button>
+    <button class="aba" data-aba="base" id="aba-base" hidden>Base</button>
     <button class="aba" data-aba="mapa">Mapa</button>
     <button class="aba" data-aba="sons" id="aba-sons" hidden>Sons</button>
     <button class="aba" data-aba="campanha" id="aba-campanha" hidden>Campanha</button>
@@ -201,10 +202,23 @@
       <span class="fraco">Estoque compartilhado da mesa</span>
     </div>
     <div class="sobrevivencia-estoque" aria-live="polite">
-      <span title="Porções de comida disponíveis">🍲 <b id="sobrevivencia-comidas">0</b> comidas</span>
-      <span title="Porções de água disponíveis">💧 <b id="sobrevivencia-aguas">0</b> águas</span>
+      <div class="recurso-controle" title="Porções de comida disponíveis">
+        <button type="button" data-recurso="comidas" data-delta="-1" aria-label="Remover uma comida">−</button>
+        <span>🍲 <b id="sobrevivencia-comidas">0</b> comidas</span>
+        <button type="button" data-recurso="comidas" data-delta="1" aria-label="Adicionar uma comida">+</button>
+      </div>
+      <div class="recurso-controle" title="Porções de água disponíveis">
+        <button type="button" data-recurso="aguas" data-delta="-1" aria-label="Remover uma água">−</button>
+        <span>💧 <b id="sobrevivencia-aguas">0</b> águas</span>
+        <button type="button" data-recurso="aguas" data-delta="1" aria-label="Adicionar uma água">+</button>
+      </div>
+      <div class="recurso-controle" title="Sucatas disponíveis para a base">
+        <button type="button" data-recurso="sucatas" data-delta="-1" aria-label="Remover uma sucata">−</button>
+        <span>⚙️ <b id="sobrevivencia-sucatas">2</b> sucatas</span>
+        <button type="button" data-recurso="sucatas" data-delta="1" aria-label="Adicionar uma sucata">+</button>
+      </div>
     </div>
-    <button class="btn btn-ghost" id="btn-sobrevivencia-configurar" type="button" hidden>Ajustar estoque</button>
+    <button class="btn btn-ghost" id="btn-liberar-base" type="button" hidden>Liberar Base para jogadores</button>
   </section>
 
   <div id="grid" class="grid"></div>
@@ -219,6 +233,9 @@
     </div>
   </div>
 </main>
+
+<!-- ============ BASE DO ATO II ============ -->
+<main id="view-base" class="view view-base" hidden></main>
 
 <!-- ============ FICHA ============ -->
 <main id="view-ficha" class="view" hidden></main>
@@ -346,6 +363,7 @@
 <script src="js/store.js"></script>
 <script src="js/financas.js"></script>
 <script src="js/sobrevivencia.js"></script>
+<script src="js/base.js"></script>
 <script src="js/mesa.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/catalogo-rituais.js"></script>

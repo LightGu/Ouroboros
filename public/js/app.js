@@ -232,6 +232,7 @@ const App = {
       recursos_sobrevivencia: 'sql/migrations/v37-fome-sede.sql',
       consumos_sobrevivencia: 'sql/migrations/v37-fome-sede.sql',
       data_sobrevivencia_atual: 'sql/migrations/v37-fome-sede.sql',
+      'recursos_sobrevivencia.sucatas': 'sql/migrations/v38-sucatas-upgrades-base.sql',
       'mesas.sistema': 'sql/migrations/v31-sistemas-dnd.sql'
     };
     const arq = arquivos[alvo] || 'sql/schema.sql';
