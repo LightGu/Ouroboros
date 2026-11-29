@@ -97,6 +97,7 @@ const App = {
       return this.mostrar('mesas');
     }
     if (typeof Sobrevivencia !== 'undefined') await Sobrevivencia.carregar(mesa.id);
+    if (typeof Base !== 'undefined') await Base.carregar(mesa.id);
 
     await Nuvem.assinar(mesa.id, {
       aoMudarPersonagem: p => this.mudancaRemota(p),
@@ -183,6 +184,7 @@ const App = {
       await Store.carregar(this.mesa.id, this.ehMestre);
       if (Financas.ativa) await Financas.carregar(this.mesa.id, this.ehMestre);
       if (typeof Sobrevivencia !== 'undefined') await Sobrevivencia.carregar(this.mesa.id);
+      if (typeof Base !== 'undefined') await Base.carregar(this.mesa.id);
       await Mapa.carregar();
       await Sons.carregar();
       await Campanha.carregar();
@@ -233,6 +235,9 @@ const App = {
       consumos_sobrevivencia: 'sql/migrations/v37-fome-sede.sql',
       data_sobrevivencia_atual: 'sql/migrations/v37-fome-sede.sql',
       'recursos_sobrevivencia.sucatas': 'sql/migrations/v38-sucatas-upgrades-base.sql',
+      'recursos_sobrevivencia.base_liberada': 'sql/migrations/v38-sucatas-upgrades-base.sql',
+      upgrades_base: 'sql/migrations/v38-sucatas-upgrades-base.sql',
+      missoes_radio: 'sql/migrations/v38-sucatas-upgrades-base.sql',
       'mesas.sistema': 'sql/migrations/v31-sistemas-dnd.sql'
     };
     const arq = arquivos[alvo] || 'sql/schema.sql';
@@ -276,14 +281,16 @@ const App = {
   mostrar(tela, bestiarioId) {
     if (tela === 'bestiario' && !this.ehMestre) return;
     if (tela === 'mensagens' && !this.podeModerarMensagens) return;
+    if (tela === 'base' && !this.ehMestre && !Sobrevivencia.baseLiberada) return;
     if (tela !== 'bestiario') Bestiario.limpar();
     this.telaAtual = tela;
-    ['auth', 'recuperar', 'mesas', 'mesa', 'ficha', 'mapa', 'sons', 'campanha', 'interludio', 'bestiario', 'homebrew', 'mensagens', 'super-mestre', 'logs'].forEach(t => {
+    ['auth', 'recuperar', 'mesas', 'mesa', 'base', 'ficha', 'mapa', 'sons', 'campanha', 'interludio', 'bestiario', 'homebrew', 'mensagens', 'super-mestre', 'logs'].forEach(t => {
       $('#view-' + t).hidden = t !== tela;
     });
     $('#topbar').hidden = tela === 'auth' || tela === 'recuperar' || tela === 'mesas';
     $$('.aba').forEach(a => a.classList.toggle('ativa', a.dataset.aba === tela));
     if (tela === 'mesa') Mesa.render();
+    if (tela === 'base') Base.render();
     if (tela === 'logs') { Logs.limparBadge(); Logs.render(); }
     if (tela === 'mapa') Mapa.render();
     if (tela === 'sons') Sons.render();

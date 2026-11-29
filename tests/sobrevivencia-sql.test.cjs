@@ -49,7 +49,22 @@ test('fome e sede descontam, bloqueiam estoque negativo e respeitam o dono', asy
     assert.equal(r.base_liberada, true);
     await db.query(`select public.garantir_upgrades_base('${mesa}')`);
     assert.equal((await db.query(`select count(*)::int n from public.upgrades_base where mesa_id='${mesa}'`)).rows[0].n, 12);
+    const radio = (await db.query(`select chave, requisito, custo, nivel from public.upgrades_base where mesa_id='${mesa}' and chave='radio'`)).rows[0];
+    assert.equal(radio.requisito, null);
+    assert.equal(radio.custo, 2);
+    assert.equal(radio.nivel, 0);
+    r = (await db.query(`select public.construir_upgrade_base('${mesa}', 'radio') valor`)).rows[0].valor;
+    assert.equal(r.nivel, 1);
+    assert.equal(r.sucatas, 1);
+    r = (await db.query(`select (public.publicar_missao_radio('${mesa}', 'Chamado do dia', 'Venham antes da névoa.', 'Até o anoitecer')).titulo titulo`)).rows[0];
+    assert.equal(r.titulo, 'Chamado do dia');
     await db.exec(`reset role; set role authenticated; set app.uid='${jogador}';`);
+    assert.equal((await db.query(`select count(*)::int n from public.upgrades_base where secreto`)).rows[0].n, 0);
+    assert.equal((await db.query(`select count(*)::int n from public.missoes_radio`)).rows[0].n, 1);
+    await assert.rejects(
+      () => db.query(`select public.construir_upgrade_base('${mesa}', 'agua')`),
+      /Só o mestre pode construir/
+    );
     r = (await db.query(`select public.definir_consumo_sobrevivencia('${personagem}', 'comida', true) valor`)).rows[0].valor;
     assert.equal(r.comidas, 0);
     assert.ok(r.alimentado_em);

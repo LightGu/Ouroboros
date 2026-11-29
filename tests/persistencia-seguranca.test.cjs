@@ -96,6 +96,15 @@ test('sucatas começam em duas e upgrades só são liberados pelo mestre', () =>
   assert.match(sql, /select sucatas into v_sucatas from public\.recursos_sobrevivencia where mesa_id = p_mesa for update/);
   assert.match(sql, /if not public\.eh_mestre\(p_mesa\)/);
   assert.match(sql, /revoke all on function public\.definir_base_liberada/);
+  assert.match(sql, /'radio', 'Rádio da Base'.*'raiz', null, 2/s);
+  assert.match(sql, /and \(not secreto or revelado\)/);
+  assert.match(sql, /O rádio ainda não foi construído/);
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  const base = fs.readFileSync('public/js/base.js', 'utf8');
+  assert.match(html, /id="aba-base" hidden/);
+  assert.match(html, /id="btn-liberar-base"[^>]*hidden/);
+  assert.match(base, /Base escondida dos jogadores/);
+  assert.match(base, />\?\?\?</);
 });
 
 
