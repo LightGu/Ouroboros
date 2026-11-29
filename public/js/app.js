@@ -91,11 +91,12 @@ const App = {
 
     try {
       await Store.carregar(mesa.id, this.ehMestre);
-      await Financas.carregar(mesa.id, this.ehMestre);
+      if (Financas.ativa) await Financas.carregar(mesa.id, this.ehMestre);
     } catch (e) {
       toast('Não consegui carregar a mesa: ' + (e.message || e), 'erro');
       return this.mostrar('mesas');
     }
+    if (typeof Sobrevivencia !== 'undefined') await Sobrevivencia.carregar(mesa.id);
 
     await Nuvem.assinar(mesa.id, {
       aoMudarPersonagem: p => this.mudancaRemota(p),
@@ -112,6 +113,9 @@ const App = {
       aoLigar: () => this.reconectou(),
       aoCair: () => this.marcarConexao(false)
     });
+    if (typeof Sobrevivencia !== 'undefined' && Sobrevivencia.disponivel) {
+      await Nuvem.assinarSobrevivencia(mesa.id, () => Sobrevivencia.recarregar());
+    }
 
     if (this.ehMestre) Logs.carregar();
     Rolagem.ligar();
@@ -177,7 +181,8 @@ const App = {
     try {
       this.mesa.combate = await Nuvem.lerCombate(this.mesa.id);
       await Store.carregar(this.mesa.id, this.ehMestre);
-      await Financas.carregar(this.mesa.id, this.ehMestre);
+      if (Financas.ativa) await Financas.carregar(this.mesa.id, this.ehMestre);
+      if (typeof Sobrevivencia !== 'undefined') await Sobrevivencia.carregar(this.mesa.id);
       await Mapa.carregar();
       await Sons.carregar();
       await Campanha.carregar();
@@ -224,6 +229,9 @@ const App = {
       saldos_personagens: 'sql/migrations/v29-financas.sql',
       configuracoes_financeiras: 'sql/migrations/v29-financas.sql',
       transacoes_financeiras: 'sql/migrations/v29-financas.sql',
+      recursos_sobrevivencia: 'sql/migrations/v37-fome-sede.sql',
+      consumos_sobrevivencia: 'sql/migrations/v37-fome-sede.sql',
+      data_sobrevivencia_atual: 'sql/migrations/v37-fome-sede.sql',
       'mesas.sistema': 'sql/migrations/v31-sistemas-dnd.sql'
     };
     const arq = arquivos[alvo] || 'sql/schema.sql';

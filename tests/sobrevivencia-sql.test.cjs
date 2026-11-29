@@ -1,0 +1,63 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { PGlite } = require('@electric-sql/pglite');
+
+test('fome e sede descontam, bloqueiam estoque negativo e respeitam o dono', async () => {
+  const db = new PGlite();
+  const mestre = '00000000-0000-0000-0000-000000000001';
+  const jogador = '00000000-0000-0000-0000-000000000002';
+  const estranho = '00000000-0000-0000-0000-000000000003';
+  const mesa = '10000000-0000-0000-0000-000000000000';
+  const personagem = '20000000-0000-0000-0000-000000000000';
+  try {
+    await db.exec(`
+      create role anon; create role authenticated;
+      create schema auth;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('app.uid', true), '')::uuid
+      $$;
+      grant usage on schema auth to authenticated;
+      grant execute on function auth.uid() to authenticated;
+      create table public.mesas(id uuid primary key, mestre_id uuid references auth.users);
+      create table public.membros(mesa_id uuid references mesas, user_id uuid references auth.users,
+        papel text, primary key(mesa_id, user_id));
+      create table public.personagens(id uuid primary key, mesa_id uuid references mesas,
+        dono_id uuid references auth.users, rapido boolean not null default false);
+      create function public.eh_membro(m uuid) returns boolean language sql security definer stable set search_path=public as $$
+        select exists(select 1 from membros where mesa_id=m and user_id=auth.uid())
+      $$;
+      create function public.eh_mestre(m uuid) returns boolean language sql security definer stable set search_path=public as $$
+        select exists(select 1 from mesas where id=m and mestre_id=auth.uid())
+      $$;
+      create publication supabase_realtime;
+      insert into auth.users values ('${mestre}'), ('${jogador}'), ('${estranho}');
+      insert into mesas values ('${mesa}', '${mestre}');
+      insert into membros values ('${mesa}', '${mestre}', 'mestre'), ('${mesa}', '${jogador}', 'jogador');
+      insert into personagens values ('${personagem}', '${mesa}', '${jogador}', false);
+    `);
+    await db.exec(fs.readFileSync('sql/migrations/v37-fome-sede.sql', 'utf8'));
+
+    await db.exec(`set role authenticated; set app.uid='${mestre}';`);
+    let r = (await db.query(`select public.ajustar_recursos_sobrevivencia('${mesa}', 1, 1) valor`)).rows[0].valor;
+    assert.equal(r.comidas, 1);
+    await db.exec(`reset role; set role authenticated; set app.uid='${jogador}';`);
+    r = (await db.query(`select public.definir_consumo_sobrevivencia('${personagem}', 'comida', true) valor`)).rows[0].valor;
+    assert.equal(r.comidas, 0);
+    assert.ok(r.alimentado_em);
+    await assert.rejects(
+      () => db.query(`select public.definir_consumo_sobrevivencia('${personagem}', 'comida', false)`),
+      /Só o mestre pode desfazer/
+    );
+    await db.exec(`reset role; set role authenticated; set app.uid='${estranho}';`);
+    await assert.rejects(
+      () => db.query(`select public.definir_consumo_sobrevivencia('${personagem}', 'agua', true)`),
+      /não pode alterar/
+    );
+    await db.exec(`reset role; set role authenticated; set app.uid='${mestre}';`);
+    r = (await db.query(`select public.definir_consumo_sobrevivencia('${personagem}', 'comida', false) valor`)).rows[0].valor;
+    assert.equal(r.comidas, 1);
+    assert.equal(r.alimentado_em, null);
+  } finally { await db.close(); }
+});

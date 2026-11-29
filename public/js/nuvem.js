@@ -3,6 +3,7 @@
 const Nuvem = {
   cliente: null,
   canal: null,
+  canalSobrevivencia: null,
 
   configurado() {
     return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -263,6 +264,39 @@ const Nuvem = {
     const res = await Promise.all(atualizacoes);
     const falha = res.find(r => r.error);
     if (falha) throw falha.error;
+  },
+
+  /* ---------------- fome e sede ---------------- */
+
+  async carregarSobrevivencia(mesaId) {
+    const [recursos, consumos, hoje] = await Promise.all([
+      this.cliente.from('recursos_sobrevivencia').select('comidas, aguas').eq('mesa_id', mesaId).maybeSingle(),
+      this.cliente.from('consumos_sobrevivencia').select('personagem_id, alimentado_em, hidratado_em').eq('mesa_id', mesaId),
+      this.cliente.rpc('data_sobrevivencia_atual')
+    ]);
+    const erro = recursos.error || consumos.error || hoje.error;
+    if (erro) throw erro;
+    return {
+      recursos: recursos.data || { comidas: 0, aguas: 0 },
+      consumos: consumos.data || [],
+      hoje: hoje.data
+    };
+  },
+
+  async ajustarRecursosSobrevivencia(mesaId, comidas, aguas) {
+    const { data, error } = await this.cliente.rpc('ajustar_recursos_sobrevivencia', {
+      p_mesa: mesaId, p_comidas: comidas, p_aguas: aguas
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async definirConsumoSobrevivencia(personagemId, tipo, consumiu) {
+    const { data, error } = await this.cliente.rpc('definir_consumo_sobrevivencia', {
+      p_personagem: personagemId, p_tipo: tipo, p_consumiu: consumiu
+    });
+    if (error) throw error;
+    return data;
   },
 
   /* ---------------- finanças ---------------- */
@@ -776,14 +810,36 @@ const Nuvem = {
       });
   },
 
+  /* Canal separado: se a migração de fome/sede ainda não foi aplicada, ela
+     nunca derruba o realtime essencial de fichas, mapas e mensagens. */
+  async assinarSobrevivencia(mesaId, aoMudar) {
+    if (this.canalSobrevivencia) {
+      const velho = this.canalSobrevivencia;
+      this.canalSobrevivencia = null;
+      await this.cliente.removeChannel(velho);
+    }
+    this.canalSobrevivencia = this.cliente.channel('sobrevivencia-' + mesaId)
+      .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'recursos_sobrevivencia', filter: `mesa_id=eq.${mesaId}` },
+          () => aoMudar?.())
+      .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'consumos_sobrevivencia', filter: `mesa_id=eq.${mesaId}` },
+          () => aoMudar?.())
+      .subscribe();
+  },
+
   /* Zera a referência ANTES de esperar a remoção.
      Se zerar depois, um assinar() disparado no meio já colocou o canal novo
      em this.canal e este método o apaga — o canal novo fica órfão, ninguém
      recebe nada e a bolinha de conexão fica âmbar pra sempre. */
   async desassinar() {
     const velho = this.canal;
-    if (!velho) return;
+    const velhoSobrevivencia = this.canalSobrevivencia;
     this.canal = null;
-    await this.cliente.removeChannel(velho);
+    this.canalSobrevivencia = null;
+    await Promise.all([
+      velho ? this.cliente.removeChannel(velho) : null,
+      velhoSobrevivencia ? this.cliente.removeChannel(velhoSobrevivencia) : null
+    ]);
   }
 };

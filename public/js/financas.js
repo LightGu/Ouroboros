@@ -1,6 +1,8 @@
 /* Saldos dos personagens. Escritas são sempre RPCs atômicas e autorizadas no banco. */
 
 const Financas = {
+  /* Mantido pronto para uso futuro, mas fora da experiência atual. */
+  ativa: false,
   saldos: new Map(),
   verbaDiariaCentavos: 10000,
   carregando: false,
@@ -36,11 +38,13 @@ const Financas = {
   renderPainel() {
     const painel = $('#financas-painel');
     if (!painel) return;
-    painel.hidden = !Store.ehMestre || App.modoObservador;
+    painel.hidden = !this.ativa || !Store.ehMestre || App.modoObservador;
+    if (painel.hidden) return;
     $('#financas-verba-atual').textContent = `Verba diária: ${this.formatar(this.verbaDiariaCentavos)}`;
   },
 
   mudancaRemota(payload) {
+    if (!this.ativa) return;
     const linha = payload.new || payload.old;
     if (!linha?.personagem_id) return;
     if (payload.eventType === 'DELETE') this.saldos.delete(linha.personagem_id);

@@ -70,11 +70,23 @@ test('rolagens têm autoria do banco, limites e segredo exclusivo do mestre', ()
   assert.match(sql, /length\(trim\(NEW\.rotulo\)\) not between 1 and 200/);
 });
 
-test('versão publicada é 1.36 em todos os pontos', () => {
+test('versão publicada é 1.37 em todos os pontos', () => {
   const html = fs.readFileSync('public/index.html', 'utf8');
   const pacote = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  assert.match(html, /class="app-versao">v1\.36</);
-  assert.equal(pacote.version, '1.36.0');
+  assert.match(html, /class="app-versao">v1\.37</);
+  assert.equal(pacote.version, '1.37.0');
+});
+
+test('fome e sede usam estoque atômico, data local e permissões no banco', () => {
+  const sql = fs.readFileSync('sql/migrations/v37-fome-sede.sql', 'utf8');
+  assert.match(sql, /America\/Sao_Paulo/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /public\.eh_membro\(mesa_id\)/);
+  assert.match(sql, /public\.eh_mestre\(v_mesa\)/);
+  assert.match(sql, /v_dono is distinct from auth\.uid\(\)/);
+  assert.match(sql, /Só o mestre pode desfazer um consumo/);
+  assert.match(sql, /revoke all on public\.recursos_sobrevivencia, public\.consumos_sobrevivencia/);
+  assert.match(sql, /alter publication supabase_realtime add table public\.consumos_sobrevivencia/);
 });
 
 

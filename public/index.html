@@ -39,7 +39,7 @@
       <svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg>
     </button>
     <div>
-      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.36</span></div>
+      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.37</span></div>
       <p id="mesa-nome"></p>
     </div>
   </div>
@@ -195,6 +195,18 @@
     </div>
   </section>
 
+  <section id="sobrevivencia-painel" class="sobrevivencia-painel" hidden>
+    <div class="sobrevivencia-resumo">
+      <span class="sobrevivencia-titulo">Mantimentos</span>
+      <span class="fraco">Estoque compartilhado da mesa</span>
+    </div>
+    <div class="sobrevivencia-estoque" aria-live="polite">
+      <span title="Porções de comida disponíveis">🍲 <b id="sobrevivencia-comidas">0</b> comidas</span>
+      <span title="Porções de água disponíveis">💧 <b id="sobrevivencia-aguas">0</b> águas</span>
+    </div>
+    <button class="btn btn-ghost" id="btn-sobrevivencia-configurar" type="button" hidden>Ajustar estoque</button>
+  </section>
+
   <div id="grid" class="grid"></div>
 
   <div id="vazio" class="vazio" hidden>
@@ -333,6 +345,7 @@
 <script src="js/nuvem.js"></script>
 <script src="js/store.js"></script>
 <script src="js/financas.js"></script>
+<script src="js/sobrevivencia.js"></script>
 <script src="js/mesa.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/catalogo-rituais.js"></script>

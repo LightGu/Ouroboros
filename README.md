@@ -56,7 +56,7 @@ de topo de arquivo **não** vira propriedade de `window` (só é acessível pelo
 Ordem de carga (há dependências):
 
 ```
-config → dados → ui → ajuda → nuvem → store → mesa → catalogo → catalogo-rituais
+config → dados → ui → ajuda → nuvem → store → finanças → sobrevivência → mesa → catalogo → catalogo-rituais
 → catalogo-poderes → paineis → regras → ficha → criacao → rolagem → mapa → sons
 → campanha → interludio → bestiario → homebrew → celular → logs → contas → telas → app
 ```
@@ -71,6 +71,8 @@ config → dados → ui → ajuda → nuvem → store → mesa → catalogo → 
 | `public/js/ajuda.js` | Textos de regra das dicas (`AJUDA`, `dica()`) e a tooltip de hover (`Dica`) |
 | `public/js/nuvem.js` | **Única** camada que fala com o Supabase. Ninguém mais usa `cliente` direto |
 | `public/js/store.js` | Modelo da ficha, estado em memória, gravação agrupada, permissões, cache offline |
+| `public/js/financas.js` | Saldos (preservado, mas desativado por `ativa: false`) |
+| `public/js/sobrevivencia.js` | Estoque compartilhado e registro diário de fome e sede |
 | `public/js/mesa.js` | Cards, barras, munição, condições, turnos, personagem rápido, reivindicar, drag |
 | `public/js/catalogo.js` | Catálogo de itens dos livros: carrega do Supabase, cai no arquivo local no dev |
 | `public/js/paineis.js` | Organização local dos blocos, cascata, recolher/ocultar e navegação acessível |
@@ -201,7 +203,7 @@ instalação que já estava na v24, execute, em ordem, `sql/migrations/v25-integ
 `sql/migrations/v31-sistemas-dnd.sql`. Em seguida, aplique `v32-super-mestre.sql`,
 `v33-observacao-mesas.sql`, `v34-privacidade-mensagens-mestres.sql` e
 `v35-mensagens-e-compartilhamento-notas.sql` e
-`v36-mensagens-locais-mestre-principal.sql`, nesta ordem.
+`v36-mensagens-locais-mestre-principal.sql` e `v37-fome-sede.sql`, nesta ordem.
 
 - A versão visível fica no `public/index.html` e no `package.json`; cada fix publicado incrementa a versão.
 - `create table if not exists`, `drop policy if exists` antes de `create policy`

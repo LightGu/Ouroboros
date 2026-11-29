@@ -20,3 +20,5 @@ painel do Mestre Principal continue lendo todas as mensagens, adiciona destinat�
 específicos às anotações e renomeia notas com atualização transacional dos wikilinks.
 Depois, aplique `v36-mensagens-locais-mestre-principal.sql` para devolver a aba
 local de mensagens exclusivamente ao Mestre Principal quando ele for o mestre da mesa.
+Depois, aplique `v37-fome-sede.sql` para adicionar o estoque compartilhado de comida e
+água e o registro diário de alimentação e hidratação de cada personagem.

@@ -7,6 +7,7 @@ const Mesa = {
     const lista = Store.estado.personagens;
 
     if (typeof Financas !== 'undefined') Financas.renderPainel();
+    if (typeof Sobrevivencia !== 'undefined') Sobrevivencia.renderPainel();
 
     $('#vazio').hidden = lista.length > 0;
     const anteriores = new Map($$('.card', grid).map(card => [card.dataset.id, $('.retrato-moldura', card)?.dataset.pvAnterior]));
@@ -55,7 +56,7 @@ const Mesa = {
            <span title="Deslocamento"><b>DESL</b> ${esc(dnd?.deslocamento || p.desl || 0)}${dnd ? '' : 'm'}</span>
          </div>`;
 
-    const saldo = typeof Financas !== 'undefined' && !p.rapido && Financas.podeVer(p)
+    const saldo = typeof Financas !== 'undefined' && Financas.ativa && !p.rapido && Financas.podeVer(p)
       ? `<div class="card-saldo"><span><b>SALDO</b> ${Financas.formatar(Financas.saldo(p.id))}</span>
           ${Store.ehMestre ? `<button class="btn btn-ghost btn-peq" data-financas title="Adicionar ou remover dinheiro">Ajustar</button>` : ''}</div>`
       : '';
@@ -99,6 +100,7 @@ const Mesa = {
         ${pode ? '' : '<p class="aviso-leitura">Só quem é dono da ficha (ou o mestre) pode mexer.</p>'}
 
         ${barrasExtras}
+        ${typeof Sobrevivencia !== 'undefined' ? Sobrevivencia.card(p) : ''}
         ${saldo}
         ${meta}
       </div>
