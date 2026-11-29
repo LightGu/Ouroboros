@@ -61,7 +61,6 @@ const Base = {
       <header class="base-hero">
         <div class="base-nevoa" aria-hidden="true"></div>
         <div class="base-hero-conteudo">
-          <span class="base-sobretitulo">ATO II · DEPOIS DO CAOS</span>
           <h1>O Sítio</h1>
           <p>A terra ainda está de pé. O resto precisa ser reconstruído antes que a névoa chegue mais perto.</p>
           <div class="base-recursos" aria-label="Recursos da base">
