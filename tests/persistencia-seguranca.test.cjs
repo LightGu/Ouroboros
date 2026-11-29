@@ -107,6 +107,27 @@ test('sucatas começam em duas e upgrades só são liberados pelo mestre', () =>
   assert.match(base, />\?\?\?</);
 });
 
+test('somente o mestre altera mantimentos e consumo pelos cards', () => {
+  const sobrevivencia = fs.readFileSync('public/js/sobrevivencia.js', 'utf8');
+  const css = fs.readFileSync('public/css/style.css', 'utf8');
+  assert.match(sobrevivencia, /podeMarcar\(p\)[\s\S]*Store\.ehMestre;/);
+  assert.match(sobrevivencia, /b\.disabled = !Store\.ehMestre/);
+  assert.match(css, /\.recurso-controle button:disabled \{ display: none; \}/);
+  assert.match(sobrevivencia, /Não há comida no estoque\. Use o botão \+/);
+  assert.match(sobrevivencia, /Não há água no estoque\. Use o botão \+/);
+});
+
+test('mapa da base anima reparos sem revelar segredos aos jogadores', () => {
+  const base = fs.readFileSync('public/js/base.js', 'utf8');
+  const css = fs.readFileSync('public/css/style.css', 'utf8');
+  assert.match(base, /renderMapa\(visiveis\)/);
+  assert.match(base, /niveisAntes[\s\S]*dispararAnimacao\(reparado\.chave\)/);
+  assert.match(base, /!u\.secreto \|\| u\.revelado \|\| Store\.ehMestre/);
+  assert.match(base, /mapa-base-ponto[\s\S]*reparo-ativo/);
+  assert.match(css, /@keyframes ponto-reparo/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
 
 test('pré-lançamento limita convites, abuso de volume e RPCs anônimas', () => {
   const sql = fs.readFileSync('sql/migrations/v28-hardening-pre-lancamento.sql', 'utf8');

@@ -63,7 +63,7 @@ const Sobrevivencia = {
   },
 
   podeMarcar(p) {
-    return this.disponivel && !App.modoObservador && (Store.ehMestre || p.donoId === App.sessao?.user?.id);
+    return this.disponivel && !App.modoObservador && Store.ehMestre;
   },
 
   card(p) {
@@ -72,13 +72,13 @@ const Sobrevivencia = {
     const travadoComida = !estado.alimentado && this.comidas <= 0;
     const travadoAgua = !estado.hidratado && this.aguas <= 0;
     return `<div class="sobrevivencia-card" aria-label="Fome e sede de hoje">
-      <button type="button" class="sobrevivencia-status ${estado.alimentado ? 'feito' : 'pendente'}"
-        data-consumo="comida" ${!pode || travadoComida ? 'disabled' : ''}
+      <button type="button" class="sobrevivencia-status ${estado.alimentado ? 'feito' : 'pendente'} ${travadoComida ? 'sem-estoque' : ''}"
+        data-consumo="comida" ${!pode ? 'disabled' : ''}
         title="${estado.alimentado ? (Store.ehMestre ? 'Marcar como não alimentado e devolver uma comida' : 'Alimentado hoje') : (travadoComida ? 'Não há comida no estoque' : 'Consumir uma comida')}">
         <span aria-hidden="true">${estado.alimentado ? '✓' : '○'}</span> ${estado.alimentado ? 'Comeu hoje' : 'Não comeu'}
       </button>
-      <button type="button" class="sobrevivencia-status ${estado.hidratado ? 'feito' : 'pendente'}"
-        data-consumo="agua" ${!pode || travadoAgua ? 'disabled' : ''}
+      <button type="button" class="sobrevivencia-status ${estado.hidratado ? 'feito' : 'pendente'} ${travadoAgua ? 'sem-estoque' : ''}"
+        data-consumo="agua" ${!pode ? 'disabled' : ''}
         title="${estado.hidratado ? (Store.ehMestre ? 'Marcar como não hidratado e devolver uma água' : 'Hidratado hoje') : (travadoAgua ? 'Não há água no estoque' : 'Consumir uma água')}">
         <span aria-hidden="true">${estado.hidratado ? '✓' : '○'}</span> ${estado.hidratado ? 'Bebeu hoje' : 'Não bebeu'}
       </button>
@@ -115,6 +115,14 @@ const Sobrevivencia = {
     const estado = this.estado(personagemId);
     const marcado = tipo === 'comida' ? estado.alimentado : estado.hidratado;
     if (marcado && !Store.ehMestre) return;
+    if (!marcado && tipo === 'comida' && this.comidas <= 0) {
+      toast('Não há comida no estoque. Use o botão + em Mantimentos antes de alimentar.', 'erro');
+      return;
+    }
+    if (!marcado && tipo === 'agua' && this.aguas <= 0) {
+      toast('Não há água no estoque. Use o botão + em Mantimentos antes de hidratar.', 'erro');
+      return;
+    }
     const chave = personagemId + tipo;
     this.processando.add(chave);
     try {

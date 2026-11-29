@@ -271,6 +271,8 @@ textarea { resize: vertical; }
 .sobrevivencia-status:hover:not(:disabled) { border-color: var(--linha-2); color: var(--texto); }
 .sobrevivencia-status.feito { background: rgba(83, 174, 116, .11); border-color: rgba(83, 174, 116, .4); color: #8bd69d; }
 .sobrevivencia-status.pendente { background: rgba(213, 121, 92, .08); color: #d99a87; }
+.sobrevivencia-status.sem-estoque { border-style: dashed; }
+.sobrevivencia-status.sem-estoque:hover:not(:disabled) { background: rgba(213, 121, 92, .15); }
 .sobrevivencia-status:disabled { cursor: default; opacity: .72; }
 
 @media (max-width: 620px) {
@@ -500,6 +502,40 @@ textarea { resize: vertical; }
 .base-controle-mestre strong { display: block; margin: 7px 0 15px; font-size: 13px; line-height: 1.5; }
 .base-controle-mestre .btn { width: 100%; }
 
+.base-mapa-3d { width: min(1260px,calc(100% - 36px)); margin: 34px auto; }
+.base-mapa-3d > header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 8px 15px; }
+.base-mapa-3d h2 { margin: 0; font: 600 28px var(--display); text-transform: uppercase; }
+.base-mapa-3d > header p { max-width: 480px; margin: 0; color: #8f9691; font-size: 13px; line-height: 1.55; }
+.mapa-base-perspectiva { perspective: 1250px; padding: 8px 3% 48px; overflow: hidden; }
+.mapa-base-cenario { position: relative; isolation: isolate; width: 100%; aspect-ratio: 16/7; min-height: 360px; border: 1px solid #4b514d; border-radius: 16px; background:
+  linear-gradient(180deg,rgba(9,12,11,.12),rgba(7,10,9,.58)),
+  url('../img/base-rural-pos-caos.png') center 58%/cover no-repeat; box-shadow: 0 35px 55px #000b, inset 0 0 80px #080b0a; transform: rotateX(7deg) rotateZ(-.35deg); transform-origin: center bottom; transition: transform .4s ease; }
+.mapa-base-cenario::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background:
+  radial-gradient(ellipse at 18% 78%,rgba(150,156,151,.25),transparent 25%),
+  radial-gradient(ellipse at 82% 22%,rgba(125,132,127,.2),transparent 28%); mix-blend-mode: screen; pointer-events: none; }
+.mapa-base-cenario::after { content: ''; position: absolute; left: 2.5%; right: 2.5%; bottom: -23px; height: 28px; z-index: -2; border-radius: 0 0 18px 18px; background: linear-gradient(#252a27,#0c0f0e); transform: skewX(34deg); filter: brightness(.7); }
+.mapa-base-grade { position: absolute; inset: 0; border-radius: inherit; opacity: .1; background-image: linear-gradient(rgba(213,205,166,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(213,205,166,.25) 1px,transparent 1px); background-size: 8% 14%; mask-image: linear-gradient(transparent,#000 35%,#000); pointer-events: none; }
+.mapa-base-ponto { position: absolute; left: var(--mx); top: var(--my); z-index: 3; display: grid; grid-template-columns: 34px auto; grid-template-rows: auto auto; transform: translate(-50%,-50%) rotateZ(.35deg); filter: drop-shadow(0 5px 5px #000c); }
+.mapa-base-ponto > i { grid-row: 1/3; display: grid; place-items: center; width: 31px; height: 31px; margin-right: 7px; border: 1px solid #78544e; border-radius: 50%; background: #2a1715; color: #cf7b69; font: 700 15px var(--display); font-style: normal; }
+.mapa-base-ponto > span { align-self: end; max-width: 145px; padding: 4px 7px 2px; background: rgba(8,10,9,.88); color: #dddcd4; font: 600 10px var(--display); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapa-base-ponto > em { align-self: start; width: max-content; padding: 1px 7px 4px; background: rgba(8,10,9,.88); color: #b66d61; font: normal 8px var(--fonte); text-transform: uppercase; }
+.mapa-base-ponto.reparado > i { border-color: #849563; background: #1b2718; color: #bdd086; box-shadow: 0 0 16px rgba(175,200,113,.38); }
+.mapa-base-ponto.reparado > em { color: #9fbc76; }
+.mapa-base-ponto.sigiloso { opacity: .7; filter: grayscale(.5) drop-shadow(0 5px 5px #000c); }
+.mapa-base-legenda { position: absolute; right: 15px; bottom: 13px; display: flex; gap: 12px; padding: 7px 10px; border: 1px solid rgba(215,215,200,.14); border-radius: 6px; background: rgba(7,9,8,.82); color: #aaaFAa; font-size: 9px; text-transform: uppercase; }
+.mapa-base-legenda span { display: flex; align-items: center; gap: 5px; }.mapa-base-legenda i { width: 7px; height: 7px; border-radius: 50%; background: #a75e53; }.mapa-base-legenda i.reparado { background: #94ad68; box-shadow: 0 0 7px #94ad68; }
+.base-mapa-3d.consertando .mapa-base-cenario { animation: mapa-impacto .55s ease-out; }
+.mapa-base-ponto.reparo-ativo { z-index: 7; animation: ponto-reparo 2.15s ease-out both; }
+.mapa-base-ponto.reparo-ativo > i { animation: ponto-luz 2.1s ease-out; }
+.mapa-reparo-faíscas { position: absolute; width: 72px; height: 72px; left: -20px; top: -20px; border: 2px solid #e7cc71; border-radius: 50%; opacity: 0; animation: reparo-onda 1.7s ease-out; pointer-events: none; }
+.mapa-reparo-faíscas::before, .mapa-reparo-faíscas::after { content: '✦'; position: absolute; color: #f2d47b; text-shadow: 0 0 8px #fff2a0; animation: reparo-faisca 1.2s ease-out both; }
+.mapa-reparo-faíscas::before { left: 3px; top: -13px; }.mapa-reparo-faíscas::after { right: -5px; bottom: 1px; animation-delay: .15s; }
+@keyframes mapa-impacto { 0%,100% { transform: rotateX(7deg) rotateZ(-.35deg) translateX(0); } 30% { transform: rotateX(7deg) rotateZ(-.35deg) translateX(-3px); } 55% { transform: rotateX(7deg) rotateZ(-.35deg) translateX(3px); } }
+@keyframes ponto-reparo { 0% { transform: translate(-50%,-50%) rotateZ(.35deg) scale(.82); filter: brightness(.5) drop-shadow(0 5px 5px #000c); } 35% { transform: translate(-50%,-50%) rotateZ(.35deg) scale(1.22); filter: brightness(1.8) drop-shadow(0 0 15px #e4cf76); } 100% { transform: translate(-50%,-50%) rotateZ(.35deg) scale(1); } }
+@keyframes ponto-luz { 0%,100% { box-shadow: 0 0 16px rgba(175,200,113,.38); } 35% { box-shadow: 0 0 0 8px rgba(226,206,111,.18),0 0 32px #e2ce6f; } }
+@keyframes reparo-onda { 15% { opacity: .9; transform: scale(.35); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes reparo-faisca { 0% { opacity: 0; transform: translate(0,8px) scale(.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(-15px,-24px) scale(1.3); } }
+
 .base-radio { width: min(1260px, calc(100% - 36px)); margin: 28px auto; border: 1px solid #303735; border-radius: 13px; background: rgba(20,24,23,.92); box-shadow: 0 22px 60px #0008; }
 .base-radio { display: grid; grid-template-columns: 290px minmax(0,1fr); overflow: hidden; }
 .radio-aparelho { position: relative; min-height: 270px; padding: 52px 35px; border-right: 1px solid #303735; background:
@@ -564,11 +600,16 @@ textarea { resize: vertical; }
   .upgrade-ramos { grid-template-columns: 1fr; gap: 9px; }.upgrade-ramos::before { display: none; }.upgrade-ramo > header::before { height: 16px; }
   .upgrade-ramo .upgrade-card { margin-left: 0 !important; margin-right: 0 !important; }
   .transmissao { grid-template-columns: 10px minmax(0,1fr); }.transmissao select { grid-column: 2; width: 100%; }
+  .base-mapa-3d > header { align-items: stretch; flex-direction: column; }.mapa-base-cenario { min-height: 390px; transform: rotateX(4deg); }.mapa-base-ponto > span { max-width: 105px; }
 }
 @media (max-width: 540px) {
   .base-hero { min-height: 500px; padding: 28px 18px; }.base-hero h1 { font-size: 58px; }
   .base-radio { width: calc(100% - 20px); margin: 12px auto; }.base-arvore { width: calc(100% - 20px); margin: 34px auto 48px; padding: 8px; }.radio-conteudo { padding: 18px; }
   .radio-conteudo > header, .base-secao-titulo { align-items: stretch; flex-direction: column; }.radio-conteudo > header .btn { width: 100%; }
+  .base-mapa-3d { width: calc(100% - 20px); margin: 26px auto; }.mapa-base-perspectiva { padding: 2px 0 28px; }.mapa-base-cenario { min-height: 420px; aspect-ratio: auto; transform: none; }.mapa-base-ponto { grid-template-columns: 28px auto; }.mapa-base-ponto > i { width: 25px; height: 25px; font-size: 12px; }.mapa-base-ponto > span { max-width: 84px; font-size: 8px; }.mapa-base-legenda { left: 10px; right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .base-mapa-3d.consertando .mapa-base-cenario, .mapa-base-ponto.reparo-ativo, .mapa-base-ponto.reparo-ativo > i, .mapa-reparo-faíscas, .mapa-reparo-faíscas::before, .mapa-reparo-faíscas::after { animation: none; }
 }
 
 .barrao-zona {

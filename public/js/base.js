@@ -5,16 +5,25 @@ const Base = {
   missoes: [],
   carregando: false,
   processando: new Set(),
+  animando: '',
+  timerAnimacao: null,
+  mesaId: null,
 
   async carregar(mesaId = Store.mesaId) {
     if (!mesaId || !Sobrevivencia.disponivel) return;
+    if (this.mesaId !== mesaId) { this.mesaId = mesaId; this.upgrades = []; this.missoes = []; }
     this.carregando = true;
     try {
       if (Store.ehMestre) await Nuvem.garantirUpgradesBase(mesaId);
       const dados = await Nuvem.carregarBase(mesaId);
       if (Store.mesaId !== mesaId) return;
+      const niveisAntes = new Map(this.upgrades.map(u => [u.chave, Number(u.nivel || 0)]));
       this.upgrades = dados.upgrades;
       this.missoes = dados.missoes;
+      if (niveisAntes.size) {
+        const reparado = this.upgrades.find(u => Number(u.nivel || 0) > (niveisAntes.get(u.chave) ?? Number(u.nivel || 0)));
+        if (reparado) this.dispararAnimacao(reparado.chave);
+      }
     } catch (e) {
       this.upgrades = [];
       this.missoes = [];
@@ -39,6 +48,15 @@ const Base = {
   requisitoAtivo(u) {
     if (!u.requisito) return true;
     return Number(this.upgrades.find(x => x.chave === u.requisito)?.nivel || 0) > 0;
+  },
+
+  dispararAnimacao(chave) {
+    this.animando = chave;
+    clearTimeout(this.timerAnimacao);
+    this.timerAnimacao = setTimeout(() => {
+      this.animando = '';
+      if (App.telaAtual === 'base') this.render();
+    }, 2200);
   },
 
   render() {
@@ -78,6 +96,8 @@ const Base = {
         </aside>` : ''}
       </header>
 
+      ${this.renderMapa(visiveis)}
+
       <section class="base-radio ${radioAtivo ? 'online' : 'offline'}">
         <div class="radio-aparelho" aria-hidden="true"><i></i><div class="radio-frequencia">${radioAtivo ? '87.9 FM' : '--.-'}</div><div class="radio-grade"></div></div>
         <div class="radio-conteudo">
@@ -100,6 +120,29 @@ const Base = {
         </div>` : '<p class="upgrade-ocultos">Os outros caminhos permanecem encobertos pela estática.</p>'}
       </section>
     </div>`;
+  },
+
+  renderMapa(visiveis) {
+    const posicoes = {
+      radio: [51, 18, '⌁'], agua: [22, 31, '◒'], cozinha: [38, 57, '♨'], enfermaria: [28, 68, '+'],
+      gerador: [73, 39, 'ϟ'], defesas: [86, 68, '⌂'], oficina: [69, 67, '⚒'],
+      escuta: [58, 45, '◉'], investigacao: [54, 70, '⌕'], rastreador: [61, 27, '?'], guine: [15, 58, '?'], passagem: [81, 80, '?']
+    };
+    const marcadores = visiveis.filter(u => posicoes[u.chave] && (!u.secreto || u.revelado || Store.ehMestre)).map(u => {
+      const [x, y, icone] = posicoes[u.chave], nivel = Number(u.nivel || 0), ativo = this.animando === u.chave;
+      return `<div class="mapa-base-ponto ${nivel ? 'reparado' : 'avariado'} ${ativo ? 'reparo-ativo' : ''} ${u.secreto && !u.revelado ? 'sigiloso' : ''}"
+        style="--mx:${x}%;--my:${y}%" data-mapa-upgrade="${esc(u.chave)}">
+        <i>${icone}</i><span>${u.secreto && !u.revelado ? '???' : esc(u.nome)}</span><em>${nivel ? `Nível ${nivel}` : 'Avariado'}</em>
+        ${ativo ? '<b class="mapa-reparo-faíscas" aria-hidden="true"></b>' : ''}
+      </div>`;
+    }).join('');
+    return `<section class="base-mapa-3d ${this.animando ? 'consertando' : ''}">
+      <header><div><span class="base-etiqueta">VISÃO DO TERRENO</span><h2>Mapa da Base</h2></div><p>As estruturas recuperadas ganham vida conforme as sucatas viram reparos.</p></header>
+      <div class="mapa-base-perspectiva"><div class="mapa-base-cenario">
+        <div class="mapa-base-grade" aria-hidden="true"></div>${marcadores}
+        <div class="mapa-base-legenda"><span><i class="avariado"></i>Avariado</span><span><i class="reparado"></i>Operando</span></div>
+      </div></div>
+    </section>`;
   },
 
   renderMissoes() {
@@ -137,6 +180,7 @@ const Base = {
       const r = await Nuvem.construirUpgradeBase(Store.mesaId, chave);
       if (r.sucatas != null) Sobrevivencia.sucatas = Number(r.sucatas);
       await this.carregar();
+      if (!this.animando) this.dispararAnimacao(chave);
       this.render();
       toast(chave === 'radio' ? 'Rádio construído. Os ramos da Base foram abertos.' : 'Upgrade construído.');
     } catch (e) { toast('Não consegui construir: ' + (e.message || e), 'erro'); }
