@@ -115,6 +115,8 @@ const Base = {
 
       ${this.renderMapa(visiveis)}
 
+      ${Store.ehMestre ? BaseMapaDestinos.render() : ''}
+
       <section class="base-radio ${radioAtivo ? 'radio-online' : 'radio-offline'}">
         <div class="radio-aparelho" aria-hidden="true"><i></i><div class="radio-frequencia">${radioAtivo ? '87.9 FM' : '--.-'}</div><div class="radio-grade"></div></div>
         <div class="radio-conteudo">
@@ -137,7 +139,10 @@ const Base = {
         </div>` : '<p class="upgrade-ocultos">Os outros caminhos permanecem encobertos pela estática.</p>'}
       </section>
     </div>`;
-    requestAnimationFrame(() => BaseMapa3D.montar(this.upgrades, this.animando));
+    requestAnimationFrame(() => {
+      BaseMapa3D.montar(this.upgrades, this.animando);
+      BaseMapaDestinos.montar();
+    });
   },
 
   renderMapa(visiveis) {
