@@ -8,6 +8,20 @@ const Base = {
   animando: '',
   timerAnimacao: null,
   mesaId: null,
+  detalhes: {
+    radio: { local: 'Sala do rádio · ala leste', efeitos: ['Recebe e publica as missões diárias pelo rádio.'] },
+    agua: { local: 'Filtro e reservatório · cômodo sudoeste', efeitos: ['Torna segura a água coletada e libera a Enfermaria.', 'A cisterna rende +1 Água nos dias em que houver captação.'] },
+    cozinha: { local: 'Cozinha e despensa · centro sul', efeitos: ['Protege os mantimentos encontrados contra perda e deterioração.', 'Uma vez por dia, 1 Comida pode alimentar duas pessoas.'] },
+    enfermaria: { local: 'Quarto convertido · ala oeste', efeitos: ['1 Medicamento trata um ferido grave ou um pequeno grupo de doentes.', 'Permite testar etapas da cura usando Amostras e Reagentes.'] },
+    gerador: { local: 'Anexo externo · parede norte', efeitos: ['Mantém luz, rádio e refrigeração durante falhas curtas.', 'Sustenta todos os equipamentos da base durante um apagão prolongado.'] },
+    defesas: { local: 'Dormitório e perímetro · ala noroeste', efeitos: ['Reforça portas e cria um abrigo para ataques à base.', 'Alarmes e barricadas avisam o grupo antes de uma invasão.'] },
+    oficina: { local: 'Garagem e bancada · ala sudeste', efeitos: ['Permite reparar ferramentas e colocar o Gol em funcionamento.', 'Habilita reparos pesados e adaptações para expedições longas.'] },
+    escuta: { local: 'Mesa junto ao rádio · ala leste', efeitos: ['Encontra transmissões fracas e rotas fora do quadro diário.', 'Triangula a origem de sinais e reduz buscas às cegas.'] },
+    investigacao: { local: 'Sala de mapas · ala nordeste', efeitos: ['Organiza pistas e revela relações entre locais e facções.', 'Uma vez por expedição, permite confirmar uma hipótese com as provas reunidas.'] },
+    rastreador: { local: 'Bancada da investigação · ala nordeste', efeitos: ['Detecta, remove ou falsifica o sinal oculto ligado à equipe.'] },
+    guine: { local: 'Canteiros externos · lado leste', efeitos: ['A guiné alterada permite preparar uma dose protetora.', 'Cada colheita preparada rende duas doses protetoras.'] },
+    passagem: { local: 'Piso da oficina · ala sudeste', efeitos: ['Abre uma saída secreta para abandonar a base sem usar o portão.'] }
+  },
 
   async carregar(mesaId = Store.mesaId) {
     if (!mesaId || !Sobrevivencia.disponivel) return;
@@ -84,6 +98,9 @@ const Base = {
           <div class="base-recursos" aria-label="Recursos da base">
             <span>🍲 <b>${Sobrevivencia.comidas}</b> comida${Sobrevivencia.comidas === 1 ? '' : 's'}</span>
             <span>💧 <b>${Sobrevivencia.aguas}</b> água${Sobrevivencia.aguas === 1 ? '' : 's'}</span>
+            <span title="Lotes para tratar feridos e doentes">✚ <b>${Sobrevivencia.medicamentos}</b> medicamento${Sobrevivencia.medicamentos === 1 ? '' : 's'}</span>
+            <span title="Insumos químicos e laboratoriais para a cura">⚗ <b>${Sobrevivencia.reagentes}</b> reagente${Sobrevivencia.reagentes === 1 ? '' : 's'}</span>
+            <span title="Material útil para pesquisar a contaminação">◉ <b>${Sobrevivencia.amostras}</b> amostra${Sobrevivencia.amostras === 1 ? '' : 's'}</span>
             <span class="base-sucatas">⚙ <b>${Sobrevivencia.sucatas}</b> sucata${Sobrevivencia.sucatas === 1 ? '' : 's'}</span>
           </div>
         </div>
@@ -143,6 +160,7 @@ const Base = {
           <canvas id="base-maquete" tabindex="0" aria-label="Maquete 3D do Sítio. Arraste para girar e use as setas para mudar a vista."></canvas>
           <div class="base-maquete-nevoa" aria-hidden="true"></div>
           <div class="base-maquete-marcadores">${marcadores}</div>
+          <aside id="base-mapa-detalhe" class="base-mapa-detalhe" hidden aria-live="polite"></aside>
         </div>
         <footer><span>A casa não está vazia. Só está quieta.</span><div class="base-maquete-controles" aria-label="Controles da maquete">
           <button type="button" data-maquete-esquerda aria-label="Girar para a esquerda">↶</button>
@@ -169,10 +187,18 @@ const Base = {
     const nivel = Number(u.nivel || 0), max = Number(u.nivel_max || 1), custo = Number(u.custo || 0) + nivel;
     const requisito = u.requisito ? this.upgrades.find(x => x.chave === u.requisito) : null;
     const bloqueado = !this.requisitoAtivo(u);
+    const detalhe = this.detalhes[u.chave] || { local: 'Área ainda não identificada', efeitos: [u.descricao] };
+    const atual = nivel > 0 ? detalhe.efeitos[Math.min(nivel - 1, detalhe.efeitos.length - 1)] : 'Ainda não produz benefício.';
+    const proximo = nivel < max ? detalhe.efeitos[Math.min(nivel, detalhe.efeitos.length - 1)] : '';
     return `<article class="upgrade-card ${u.chave === 'radio' ? 'radio-raiz' : ''} ${nivel > 0 ? 'construido' : ''} ${bloqueado ? 'bloqueado' : ''} ${u.secreto ? 'secreto-mestre' : ''}" data-upgrade-card="${esc(u.chave)}">
       <span class="upgrade-icone">${u.chave === 'radio' ? '◉' : (nivel > 0 ? '✓' : '◇')}</span>
       <div class="upgrade-cab"><h3>${esc(u.nome)}</h3><span>NÍVEL ${nivel}/${max}</span></div>
       <p>${esc(u.descricao)}</p>
+      <div class="upgrade-explicacao">
+        <span><b>ONDE MUDA</b>${esc(detalhe.local)}</span>
+        <span><b>EFEITO ATUAL</b>${esc(atual)}</span>
+        ${proximo ? `<span><b>PRÓXIMO NÍVEL</b>${esc(proximo)}</span>` : ''}
+      </div>
       ${bloqueado ? `<span class="upgrade-bloqueio">EXIGE ${esc(requisito?.nome || 'UPGRADE ANTERIOR')}</span>` : ''}
       <footer>
         ${u.secreto && !u.revelado && Store.ehMestre ? `<button class="btn btn-ghost btn-peq" data-revelar-upgrade="${esc(u.chave)}">Revelar aos jogadores</button>` : ''}
@@ -180,6 +206,19 @@ const Base = {
         ${nivel >= max ? '<span class="upgrade-pronto">CONCLUÍDO</span>' : ''}
       </footer>
     </article>`;
+  },
+
+  destacarUpgrade(chave = '') {
+    BaseMapa3D.destacar(chave);
+    const painel = $('#base-mapa-detalhe');
+    if (!painel) return;
+    const u = this.upgrades.find(item => item.chave === chave);
+    const detalhe = this.detalhes[chave];
+    if (!u || !detalhe) { painel.hidden = true; painel.innerHTML = ''; return; }
+    const nivel = Number(u.nivel || 0), max = Number(u.nivel_max || 1);
+    const efeito = nivel < max ? detalhe.efeitos[Math.min(nivel, detalhe.efeitos.length - 1)] : detalhe.efeitos[Math.min(nivel - 1, detalhe.efeitos.length - 1)];
+    painel.innerHTML = `<b>${esc(u.nome)}</b><span>${esc(detalhe.local)}</span><p>${nivel < max ? 'Próxima mudança: ' : 'Em operação: '}${esc(efeito)}</p>`;
+    painel.hidden = false;
   },
 
   async construir(chave) {
@@ -242,4 +281,23 @@ document.addEventListener('change', async e => {
   if (!select || !Store.ehMestre) return;
   try { await Nuvem.definirEstadoMissaoRadio(Number(select.dataset.estadoMissao), select.value); await Base.carregar(); Base.render(); }
   catch (erro) { toast('Não consegui alterar a missão: ' + (erro.message || erro), 'erro'); }
+});
+
+document.addEventListener('pointerover', e => {
+  const alvo = e.target.closest('[data-upgrade-card],[data-mapa-upgrade]');
+  if (!alvo || (e.relatedTarget && alvo.contains(e.relatedTarget))) return;
+  Base.destacarUpgrade(alvo.dataset.upgradeCard || alvo.dataset.mapaUpgrade);
+});
+document.addEventListener('pointerout', e => {
+  const alvo = e.target.closest('[data-upgrade-card],[data-mapa-upgrade]');
+  if (!alvo || (e.relatedTarget && alvo.contains(e.relatedTarget))) return;
+  Base.destacarUpgrade('');
+});
+document.addEventListener('focusin', e => {
+  const alvo = e.target.closest('[data-upgrade-card],[data-mapa-upgrade]');
+  if (alvo) Base.destacarUpgrade(alvo.dataset.upgradeCard || alvo.dataset.mapaUpgrade);
+});
+document.addEventListener('focusout', e => {
+  const alvo = e.target.closest('[data-upgrade-card],[data-mapa-upgrade]');
+  if (alvo && !alvo.contains(e.relatedTarget)) Base.destacarUpgrade('');
 });

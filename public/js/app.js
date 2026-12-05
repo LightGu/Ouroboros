@@ -236,6 +236,9 @@ const App = {
       data_sobrevivencia_atual: 'sql/migrations/v37-fome-sede.sql',
       'recursos_sobrevivencia.sucatas': 'sql/migrations/v38-sucatas-upgrades-base.sql',
       'recursos_sobrevivencia.base_liberada': 'sql/migrations/v38-sucatas-upgrades-base.sql',
+      'recursos_sobrevivencia.medicamentos': 'sql/migrations/v39-loot-e-ajuda-upgrades.sql',
+      'recursos_sobrevivencia.reagentes': 'sql/migrations/v39-loot-e-ajuda-upgrades.sql',
+      'recursos_sobrevivencia.amostras': 'sql/migrations/v39-loot-e-ajuda-upgrades.sql',
       upgrades_base: 'sql/migrations/v38-sucatas-upgrades-base.sql',
       missoes_radio: 'sql/migrations/v38-sucatas-upgrades-base.sql',
       'mesas.sistema': 'sql/migrations/v31-sistemas-dnd.sql'

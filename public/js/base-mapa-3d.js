@@ -11,6 +11,7 @@ const BaseMapa3D = {
   camera: { yaw: .58, elevacao: .63, zoom: 1 },
   upgrades: [],
   animando: '',
+  destaque: '',
   estacoes: [
     { id: 'defesas', nome: 'Abrigo', chaves: ['defesas'], ponto: [3, 2.05, 2.65], area: [.44, .40, 6.15, 3.75] },
     { id: 'investigacao', nome: 'Investigação', chaves: ['investigacao', 'rastreador'], ponto: [9.1, 2.4, 2.3], area: [6.64, .39, 5.94, 3.77] },
@@ -35,6 +36,7 @@ const BaseMapa3D = {
     this.ctx = this.canvas.getContext('2d');
     this.upgrades = upgrades || [];
     this.animando = animando;
+    this.destaque = '';
     this.camera = { yaw: .58, elevacao: .63, zoom: 1 };
     this.vincular();
     this.observer = new ResizeObserver(() => this.redimensionar());
@@ -50,6 +52,15 @@ const BaseMapa3D = {
 
   nivel(estacao) {
     return Math.max(0, ...estacao.chaves.map(chave => Number(this.upgrades.find(u => u.chave === chave)?.nivel || 0)));
+  },
+
+  destacar(chave = '') {
+    this.destaque = chave;
+    this.desenhar();
+    document.querySelectorAll('.maquete-ponto').forEach(ponto => {
+      const estacao = this.estacoes.find(item => item.id === ponto.dataset.maquetePonto);
+      ponto.classList.toggle('em-foco', Boolean(chave && estacao?.chaves.includes(chave)));
+    });
   },
 
   vincular() {
@@ -200,7 +211,23 @@ const BaseMapa3D = {
     const halo = this.ctx.createRadialGradient(this.largura * .5, this.altura * .55, 10, this.largura * .5, this.altura * .55, this.largura * .48);
     halo.addColorStop(0, 'rgba(98,111,100,.11)'); halo.addColorStop(1, 'rgba(2,3,3,0)'); this.ctx.fillStyle = halo; this.ctx.fillRect(0, 0, this.largura, this.altura);
     this.faces = []; this.montarTerreno(); this.pintar(projetar, sin, cos); this.montarCasa(); this.montarEstacoes(); this.pintar(projetar, sin, cos);
+    this.pintarDestaque(projetar);
     this.posicionarMarcadores(projetar);
+  },
+
+  pintarDestaque(projetar) {
+    if (!this.destaque) return;
+    const estacao = this.estacoes.find(item => item.chaves.includes(this.destaque));
+    if (!estacao?.area) return;
+    const [x, z, largura, profundidade] = estacao.area;
+    const pontos = [[x, .12, z], [x + largura, .12, z], [x + largura, .12, z + profundidade], [x, .12, z + profundidade]].map(projetar);
+    this.ctx.save();
+    this.ctx.beginPath();
+    pontos.forEach((p, i) => i ? this.ctx.lineTo(p.x, p.y) : this.ctx.moveTo(p.x, p.y));
+    this.ctx.closePath();
+    this.ctx.fillStyle = 'rgba(191,169,205,.19)'; this.ctx.fill();
+    this.ctx.setLineDash([8, 6]); this.ctx.lineWidth = 2; this.ctx.strokeStyle = 'rgba(218,202,226,.9)'; this.ctx.stroke();
+    this.ctx.restore();
   },
 
   posicionarMarcadores(projetar) {

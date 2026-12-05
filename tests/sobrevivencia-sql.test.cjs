@@ -39,14 +39,24 @@ test('fome e sede descontam, bloqueiam estoque negativo e respeitam o dono', asy
     `);
     await db.exec(fs.readFileSync('sql/migrations/v37-fome-sede.sql', 'utf8'));
     await db.exec(fs.readFileSync('sql/migrations/v38-sucatas-upgrades-base.sql', 'utf8'));
+    await db.exec(fs.readFileSync('sql/migrations/v39-loot-e-ajuda-upgrades.sql', 'utf8'));
 
     await db.exec(`set role authenticated; set app.uid='${mestre}';`);
     let r = (await db.query(`select public.ajustar_recursos_sobrevivencia('${mesa}', 1, 1) valor`)).rows[0].valor;
     assert.equal(r.comidas, 1);
     r = (await db.query(`select public.ajustar_recurso_sobrevivencia('${mesa}', 'sucatas', 1) valor`)).rows[0].valor;
     assert.equal(r.sucatas, 3);
+    r = (await db.query(`select public.ajustar_recurso_sobrevivencia('${mesa}', 'medicamentos', 1) valor`)).rows[0].valor;
+    assert.equal(r.medicamentos, 1);
+    r = (await db.query(`select public.ajustar_recurso_sobrevivencia('${mesa}', 'reagentes', 1) valor`)).rows[0].valor;
+    assert.equal(r.reagentes, 1);
+    r = (await db.query(`select public.ajustar_recurso_sobrevivencia('${mesa}', 'amostras', 1) valor`)).rows[0].valor;
+    assert.equal(r.amostras, 1);
     r = (await db.query(`select public.definir_base_liberada('${mesa}', true) valor`)).rows[0].valor;
     assert.equal(r.base_liberada, true);
+    assert.equal(r.medicamentos, 1);
+    assert.equal(r.reagentes, 1);
+    assert.equal(r.amostras, 1);
     await db.query(`select public.garantir_upgrades_base('${mesa}')`);
     assert.equal((await db.query(`select count(*)::int n from public.upgrades_base where mesa_id='${mesa}'`)).rows[0].n, 12);
     const radio = (await db.query(`select chave, requisito, custo, nivel from public.upgrades_base where mesa_id='${mesa}' and chave='radio'`)).rows[0];

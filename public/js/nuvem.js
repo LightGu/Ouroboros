@@ -270,14 +270,14 @@ const Nuvem = {
 
   async carregarSobrevivencia(mesaId) {
     const [recursos, consumos, hoje] = await Promise.all([
-      this.cliente.from('recursos_sobrevivencia').select('comidas, aguas, sucatas, base_liberada').eq('mesa_id', mesaId).maybeSingle(),
+      this.cliente.from('recursos_sobrevivencia').select('comidas, aguas, sucatas, medicamentos, reagentes, amostras, base_liberada').eq('mesa_id', mesaId).maybeSingle(),
       this.cliente.from('consumos_sobrevivencia').select('personagem_id, alimentado_em, hidratado_em').eq('mesa_id', mesaId),
       this.cliente.rpc('data_sobrevivencia_atual')
     ]);
     const erro = recursos.error || consumos.error || hoje.error;
     if (erro) throw erro;
     return {
-      recursos: recursos.data || { comidas: 0, aguas: 0 },
+      recursos: recursos.data || { comidas: 0, aguas: 0, sucatas: 2, medicamentos: 0, reagentes: 0, amostras: 0 },
       consumos: consumos.data || [],
       hoje: hoje.data
     };

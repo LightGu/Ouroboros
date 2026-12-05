@@ -39,7 +39,7 @@
       <svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg>
     </button>
     <div>
-      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.40</span></div>
+      <div class="brand-titulo"><h1>OUROBOROS</h1><span class="app-versao">v1.41</span></div>
       <p id="mesa-nome"></p>
     </div>
   </div>
@@ -216,6 +216,21 @@
         <button type="button" data-recurso="sucatas" data-delta="-1" aria-label="Remover uma sucata">−</button>
         <span>⚙️ <b id="sobrevivencia-sucatas">2</b> sucatas</span>
         <button type="button" data-recurso="sucatas" data-delta="1" aria-label="Adicionar uma sucata">+</button>
+      </div>
+      <div class="recurso-controle recurso-ajuda" title="Lotes de medicamentos: usados para tratar feridos, doentes e sobreviventes">
+        <button type="button" data-recurso="medicamentos" data-delta="-1" aria-label="Remover um lote de medicamentos">−</button>
+        <span>✚ <b id="sobrevivencia-medicamentos">0</b> medicamentos</span>
+        <button type="button" data-recurso="medicamentos" data-delta="1" aria-label="Adicionar um lote de medicamentos">+</button>
+      </div>
+      <div class="recurso-controle recurso-cura" title="Lotes de reagentes: químicos, recipientes e insumos usados para produzir a cura">
+        <button type="button" data-recurso="reagentes" data-delta="-1" aria-label="Remover um lote de reagentes">−</button>
+        <span>⚗ <b id="sobrevivencia-reagentes">0</b> reagentes</span>
+        <button type="button" data-recurso="reagentes" data-delta="1" aria-label="Adicionar um lote de reagentes">+</button>
+      </div>
+      <div class="recurso-controle recurso-cura" title="Material biológico, vegetal ou paranormal útil para pesquisar a cura">
+        <button type="button" data-recurso="amostras" data-delta="-1" aria-label="Remover uma amostra útil">−</button>
+        <span>◉ <b id="sobrevivencia-amostras">0</b> amostras</span>
+        <button type="button" data-recurso="amostras" data-delta="1" aria-label="Adicionar uma amostra útil">+</button>
       </div>
     </div>
     <button class="btn btn-ghost" id="btn-liberar-base" type="button" hidden>Liberar Base para jogadores</button>

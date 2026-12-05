@@ -4,6 +4,9 @@ const Sobrevivencia = {
   comidas: 0,
   aguas: 0,
   sucatas: 2,
+  medicamentos: 0,
+  reagentes: 0,
+  amostras: 0,
   baseLiberada: false,
   hoje: '',
   consumos: new Map(),
@@ -20,6 +23,9 @@ const Sobrevivencia = {
       this.comidas = Number(dados.recursos?.comidas || 0);
       this.aguas = Number(dados.recursos?.aguas || 0);
       this.sucatas = Number(dados.recursos?.sucatas ?? 2);
+      this.medicamentos = Number(dados.recursos?.medicamentos || 0);
+      this.reagentes = Number(dados.recursos?.reagentes || 0);
+      this.amostras = Number(dados.recursos?.amostras || 0);
       this.baseLiberada = dados.recursos?.base_liberada === true;
       this.hoje = dados.hoje || '';
       this.consumos = new Map((dados.consumos || []).map(c => [c.personagem_id, c]));
@@ -47,6 +53,9 @@ const Sobrevivencia = {
     $('#sobrevivencia-comidas').textContent = this.comidas;
     $('#sobrevivencia-aguas').textContent = this.aguas;
     $('#sobrevivencia-sucatas').textContent = this.sucatas;
+    $('#sobrevivencia-medicamentos').textContent = this.medicamentos;
+    $('#sobrevivencia-reagentes').textContent = this.reagentes;
+    $('#sobrevivencia-amostras').textContent = this.amostras;
     $$('[data-recurso]', painel).forEach(b => { b.disabled = !Store.ehMestre; });
     const liberar = $('#btn-liberar-base');
     liberar.hidden = !Store.ehMestre;
@@ -86,7 +95,7 @@ const Sobrevivencia = {
   },
 
   async ajustarRecurso(recurso, delta) {
-    if (!Store.ehMestre || !this.disponivel || !['comidas', 'aguas', 'sucatas'].includes(recurso)) return;
+    if (!Store.ehMestre || !this.disponivel || !['comidas', 'aguas', 'sucatas', 'medicamentos', 'reagentes', 'amostras'].includes(recurso)) return;
     const chave = 'recurso:' + recurso;
     if (this.processando.has(chave)) return;
     this.processando.add(chave);
@@ -144,6 +153,9 @@ const Sobrevivencia = {
     if (r.comidas != null) this.comidas = Number(r.comidas);
     if (r.aguas != null) this.aguas = Number(r.aguas);
     if (r.sucatas != null) this.sucatas = Number(r.sucatas);
+    if (r.medicamentos != null) this.medicamentos = Number(r.medicamentos);
+    if (r.reagentes != null) this.reagentes = Number(r.reagentes);
+    if (r.amostras != null) this.amostras = Number(r.amostras);
     if (r.base_liberada != null) this.baseLiberada = r.base_liberada === true;
     if (r.personagem_id) this.consumos.set(r.personagem_id, {
       personagem_id: r.personagem_id,

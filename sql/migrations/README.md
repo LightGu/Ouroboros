@@ -24,3 +24,5 @@ Depois, aplique `v37-fome-sede.sql` para adicionar o estoque compartilhado de co
 água e o registro diário de alimentação e hidratação de cada personagem.
 Depois, aplique `v38-sucatas-upgrades-base.sql` para iniciar cada mesa com duas sucatas,
 adicionar os upgrades da base e preparar as missões transmitidas pelo rádio.
+Depois, aplique `v39-loot-e-ajuda-upgrades.sql` para adicionar Medicamentos, Reagentes
+e Amostras ao estoque compartilhado usado pela ajuda comunitária e pela pesquisa da cura.
