@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -150 480 300" stroke="#b8a078" fill="none">
+ <defs>
+  <filter id="tinta" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence baseFrequency=".016" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <g id="ciclo"><circle r="148"/><circle r="152"/><circle r="161"/><circle r="165"/><circle r="172"/><circle r="176"/></g>
+ </defs>
+ <g stroke-width=".7" opacity=".55"><path d="M-240 0H240M0-150V150M-150-150L150 150M-150 150L150-150M0-148L-128 74H128Z"/>
+ <circle r="135"/><circle r="129" stroke-width="6" stroke-dasharray="1 5"/><circle r="118"/><circle r="111" stroke-dasharray="3 3"/>
+ <circle cx="-135" r="5"/><circle cx="135" r="5"/><circle r="202"/><circle r="210" stroke-dasharray="1 5"/></g>
+ <g opacity=".33" filter="url(#tinta)"><use href="#ciclo"/><use href="#ciclo" transform="scale(1.07) translate(4 -4)"/></g>
+</svg>

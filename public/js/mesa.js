@@ -18,8 +18,31 @@ const Mesa = {
       animarVida($('.retrato-moldura', card), lista[i].pv.atual, anteriores.get(card.dataset.id));
     });
 
+    this.atualizarAtalhos(lista);
     this.renderTurno();
     this.ligarDragAndDrop();
+  },
+
+  atualizarAtalhos(lista) {
+    const salto = $('#mesa-salto');
+    if (!salto?.options) return;
+    $('#mesa-titulo').textContent = App.mesa?.nome || 'Mesa';
+    $('#mesa-sistema').textContent = App.mesa?.sistema === 'dnd5e' ? 'Dungeons & Dragons 5e' : 'Ordem Paranormal';
+    const minhas = lista.filter(p => !p.rapido && p.donoId && p.donoId === App.sessao?.user?.id);
+    const ficha = $('#minha-ficha');
+    ficha.hidden = App.modoObservador || minhas.length !== 1;
+    ficha.onclick = () => Ficha.abrir(minhas[0].id);
+    salto.hidden = lista.length < 2;
+    salto.replaceChildren(new Option('Localizar personagem', ''));
+    lista.forEach((p, i) => salto.add(new Option((i + 1) + ' · ' + (p.nome || 'Sem nome'), i)));
+    salto.onchange = () => {
+      if (salto.value === '') return;
+      const card = $('#grid').children[Number(salto.value)];
+      salto.value = '';
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'center' });
+    };
   },
 
   /* ---------------- card ---------------- */
@@ -73,7 +96,7 @@ const Mesa = {
         <button class="btn-mini" data-menu title="Opções">⋯</button>
       </div>
 
-      <div class="retrato" data-abrir>
+      <div class="retrato" data-abrir style="--lodo:${p.pv.max > 0 ? Math.max(0, Math.min(1, 1 - p.pv.atual / p.pv.max)) : 0}">
         <div class="retrato-moldura">${retrato}</div>
         ${naVez ? '<span class="selo-vez">NA VEZ</span>' : ''}
         ${morto ? '<span class="selo-morto">CAÍDO</span>' : ''}
@@ -81,7 +104,7 @@ const Mesa = {
       </div>
 
       <div class="card-corpo">
-        <h3 class="card-nome" data-abrir title="Abrir ficha">${esc(p.nome || 'Sem nome')}</h3>
+        <h3 class="card-nome"><button type="button" data-abrir title="Abrir ficha">${esc(p.nome || 'Sem nome')}</button></h3>
         <p class="card-sub">${sub}</p>
         ${!p.rapido && !p.donoId
           ? '<button class="btn-assumir" data-assumir>Tornar meu personagem</button>'
@@ -97,9 +120,8 @@ const Mesa = {
         ${p.bestiarioId && !p.pv.max ? '<p class="fraco">PV não informado — consulte a ficha e edite.</p>' : this.barra(p, 'pv', 'PV')}
         ${p.bestiarioId && Store.ehMestre ? '<button class="btn" data-bestiario-ficha>Ficha do inimigo</button>' : ''}
 
-        ${pode ? '' : '<p class="aviso-leitura">Só quem é dono da ficha (ou o mestre) pode mexer.</p>'}
-
         ${barrasExtras}
+        ${pode ? '' : '<p class="aviso-leitura">Somente leitura</p>'}
         ${typeof Sobrevivencia !== 'undefined' ? Sobrevivencia.card(p) : ''}
         ${saldo}
         ${meta}

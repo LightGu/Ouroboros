@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" preserveAspectRatio="none">
+ <filter id="borda"><feTurbulence type="fractalNoise" baseFrequency=".08 .025" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="19" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <g filter="url(#borda)" fill="#030302" stroke="#13110d">
+ <path d="M-15-20H380V240H-15Z M-6 170 Q16 145 12 60 Q23 196 31 89 Q40 16 48 142 Q55 168 66 10 Q66 104 87 48 Q180-30 274 45 Q295 98 299 12 Q308 165 316 64 Q330 12 338 116 Q342 178 347 46 L369 167 Q323 145 297 186 Q250 146 199 184 Q71 204 -6 170" fill-rule="evenodd"/>
+ </g>
+</svg>

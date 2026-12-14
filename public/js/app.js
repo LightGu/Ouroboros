@@ -46,6 +46,7 @@ const App = {
     $('#conta-nome').textContent = this.perfil?.nome || sessao.user.email;
 
     await Contas.lembrar();
+    if (typeof AtoII !== 'undefined') AtoII.estreia(sessao.user).catch(e => console.warn('Introdução indisponível', e));
 
     const mesas = await Nuvem.mesas();
     if (mesas.length === 1) return this.entrarNaMesa(mesas[0]);
@@ -291,7 +292,12 @@ const App = {
       $('#view-' + t).hidden = t !== tela;
     });
     $('#topbar').hidden = tela === 'auth' || tela === 'recuperar' || tela === 'mesas';
-    $$('.aba').forEach(a => a.classList.toggle('ativa', a.dataset.aba === tela));
+    $$('.aba').forEach(a => {
+      const ativa = a.dataset.aba === tela;
+      a.classList.toggle('ativa', ativa);
+      if (ativa) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
     if (tela === 'mesa') Mesa.render();
     if (tela === 'base') Base.render();
     if (tela === 'logs') { Logs.limparBadge(); Logs.render(); }

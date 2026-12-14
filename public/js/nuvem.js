@@ -26,6 +26,19 @@ const Nuvem = {
     return data.session;
   },
 
+  async estreiaAtoII(id) {
+    // A sessão em cache pode ser anterior à estreia em outro dispositivo.
+    const { data, error } = await this.cliente.auth.getUser();
+    if (error) throw error;
+    if (data.user?.id !== id || data.user.user_metadata?.ouroboros_ato_ii) return false;
+    return true;
+  },
+
+  async registrarAtoII() {
+    const { error } = await this.cliente.auth.updateUser({data: {ouroboros_ato_ii: true}});
+    if (error) throw error;
+  },
+
   async cadastrar(nome, email, senha) {
     const { data, error } = await this.cliente.auth.signUp({
       email, password: senha, options: { data: { nome } }

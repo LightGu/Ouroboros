@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0910">
+<meta name="theme-color" content="#0d0d0b">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Ouroboros</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/tema.js"></script>
 </head>
 <body>
 
@@ -44,7 +45,7 @@
     </div>
   </div>
 
-  <nav class="abas" id="abas">
+  <nav aria-label="Seções da mesa" class="abas" id="abas">
     <button class="aba ativa" data-aba="mesa">Mesa</button>
     <button class="aba" data-aba="base" id="aba-base" hidden>Base</button>
     <button class="aba" data-aba="mapa">Mapa</button>
@@ -66,11 +67,12 @@
       <div class="sep"></div>
       <button class="btn btn-ghost" id="btn-exportar" title="Baixar backup .json">Exportar</button>
       <button class="btn btn-ghost" id="btn-importar" title="Carregar backup .json">Importar</button>
+      <button class="btn btn-ghost" type="button" data-tema-trocar>Usar visual clássico</button>
     </div>
     <button class="btn btn-ghost btn-icon" id="btn-mais" title="Mais ações" aria-label="Mais ações">⋯</button>
     <input type="file" id="file-importar" accept="application/json" hidden>
     <div class="sep"></div>
-    <button class="btn btn-ghost btn-icon" id="btn-rolagens" title="Rolagens da mesa" aria-label="Rolagens da mesa">🎲</button>
+    <button class="btn btn-ghost btn-icon" id="btn-rolagens" title="Rolagens da mesa" aria-label="Rolagens da mesa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 1 22 7v10l-10 6-10-6V7Z M2 7l10-2 10 2-5 9-5 7-5-7Z M7 16h10L12 5Z M2 17l5-1m10 0 5 1M12 1v4"/></svg><span>Dados</span></button>
     <span class="conexao off" id="conexao" title="Conectando..."></span>
     <button class="btn btn-ghost" id="btn-conta"><span id="conta-nome">…</span> ▾</button>
   </div>
@@ -78,8 +80,9 @@
 
 <!-- ============ LOGIN ============ -->
 <main id="view-auth" class="view view-centro" hidden>
+  <div class="gravura" aria-hidden="true"></div>
   <div class="cartao-auth">
-    <div class="auth-marca"><svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg><h1>OUROBOROS</h1></div>
+    <div class="auth-marca"><svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg><h1>Ouroboros</h1><p>Mesa virtual de RPG</p></div>
 
     <div class="alternador">
       <button class="alt ativa" data-modo="entrar">Entrar</button>
@@ -95,6 +98,7 @@
         <input id="auth-senha" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="sua senha"></label>
       <button class="btn btn-primary btn-largo" id="btn-auth" type="submit">Entrar</button>
       <button class="btn btn-ghost btn-largo" id="btn-esqueci-senha" type="button">Esqueci minha senha</button>
+      <button class="btn btn-ghost" type="button" data-tema-trocar>Usar visual clássico</button>
       <p class="auth-erro" id="auth-erro" hidden></p>
     </form>
   </div>
@@ -102,6 +106,7 @@
 
 <!-- ============ RECUPERAÇÃO DE SENHA ============ -->
 <main id="view-recuperar" class="view view-centro" hidden>
+  <div class="gravura" aria-hidden="true"></div>
   <div class="cartao-auth">
     <div class="auth-marca"><svg class="brand-mark" aria-hidden="true"><use href="#ouroboros"/></svg><h1>NOVA SENHA</h1></div>
     <p class="dialogo">Digite uma senha nova para esta conta.</p>
@@ -152,6 +157,7 @@
     </div>
 
     <button class="btn btn-ghost espaco-topo" id="btn-sair-mesas">Sair da conta</button>
+      <button class="btn btn-ghost" type="button" data-tema-trocar>Usar visual clássico</button>
   </div>
 </main>
 
@@ -160,10 +166,17 @@
 
   <div class="observador-aviso" id="observador-aviso" hidden>VISUALIZAÇÃO ADMINISTRATIVA · SOMENTE LEITURA</div>
 
+  <div class="mesa-cab">
+    <div class="mesa-identidade"><span id="mesa-sistema"></span><h2 id="mesa-titulo"></h2></div>
+    <div class="mesa-atalhos">
+      <select id="mesa-salto" aria-label="Localizar personagem" hidden></select>
+      <button class="btn btn-primary" id="minha-ficha" hidden>Minha ficha</button>
+    </div>
+  </div>
   <section class="turnbar" id="turnbar">
     <div class="turnbar-left">
       <button class="btn btn-primary" id="btn-turnos">▶ Iniciar turnos</button>
-      <button class="btn btn-ghost" id="btn-iniciativa" title="Rola 1d20 + Iniciativa de cada um e reordena">🎲 Rolar iniciativa</button>
+      <button class="btn btn-ghost" id="btn-iniciativa" title="Rola 1d20 + Iniciativa de cada um e reordena">Rolar iniciativa</button>
     </div>
     <div class="turnbar-right" id="turno-info" hidden>
       <button class="btn btn-icon" id="btn-anterior" title="Anterior">‹</button>
@@ -204,32 +217,32 @@
     <div class="sobrevivencia-estoque" aria-live="polite">
       <div class="recurso-controle" title="Porções de comida disponíveis">
         <button type="button" data-recurso="comidas" data-delta="-1" aria-label="Remover uma comida">−</button>
-        <span>🍲 <b id="sobrevivencia-comidas">0</b> comidas</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10h20q-2 10-10 10T2 10M8 3v4m4-4v4m4-4v4"/></svg> <b id="sobrevivencia-comidas">0</b> comidas</span>
         <button type="button" data-recurso="comidas" data-delta="1" aria-label="Adicionar uma comida">+</button>
       </div>
       <div class="recurso-controle" title="Porções de água disponíveis">
         <button type="button" data-recurso="aguas" data-delta="-1" aria-label="Remover uma água">−</button>
-        <span>💧 <b id="sobrevivencia-aguas">0</b> águas</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2Q5 11 5 15a7 7 0 0014 0Q19 11 12 2Z"/></svg> <b id="sobrevivencia-aguas">0</b> águas</span>
         <button type="button" data-recurso="aguas" data-delta="1" aria-label="Adicionar uma água">+</button>
       </div>
       <div class="recurso-controle" title="Sucatas disponíveis para a base">
         <button type="button" data-recurso="sucatas" data-delta="-1" aria-label="Remover uma sucata">−</button>
-        <span>⚙️ <b id="sobrevivencia-sucatas">2</b> sucatas</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l9 5v10l-9 5-9-5V7ZM16 12a4 4 0 11-8 0 4 4 0 018 0"/></svg> <b id="sobrevivencia-sucatas">2</b> sucatas</span>
         <button type="button" data-recurso="sucatas" data-delta="1" aria-label="Adicionar uma sucata">+</button>
       </div>
       <div class="recurso-controle recurso-ajuda" title="Lotes de medicamentos: usados para tratar feridos, doentes e sobreviventes">
         <button type="button" data-recurso="medicamentos" data-delta="-1" aria-label="Remover um lote de medicamentos">−</button>
-        <span>✚ <b id="sobrevivencia-medicamentos">0</b> medicamentos</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg> <b id="sobrevivencia-medicamentos">0</b> medicamentos</span>
         <button type="button" data-recurso="medicamentos" data-delta="1" aria-label="Adicionar um lote de medicamentos">+</button>
       </div>
       <div class="recurso-controle recurso-cura" title="Lotes de reagentes: químicos, recipientes e insumos usados para produzir a cura">
         <button type="button" data-recurso="reagentes" data-delta="-1" aria-label="Remover um lote de reagentes">−</button>
-        <span>⚗ <b id="sobrevivencia-reagentes">0</b> reagentes</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h8m-6 0v7L4 21h16l-6-11V3M8 15h8"/></svg> <b id="sobrevivencia-reagentes">0</b> reagentes</span>
         <button type="button" data-recurso="reagentes" data-delta="1" aria-label="Adicionar um lote de reagentes">+</button>
       </div>
       <div class="recurso-controle recurso-cura" title="Material biológico, vegetal ou paranormal útil para pesquisar a cura">
         <button type="button" data-recurso="amostras" data-delta="-1" aria-label="Remover uma amostra útil">−</button>
-        <span>◉ <b id="sobrevivencia-amostras">0</b> amostras</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12M8 3v14a4 4 0 008 0V3M8 11h8"/></svg> <b id="sobrevivencia-amostras">0</b> amostras</span>
         <button type="button" data-recurso="amostras" data-delta="1" aria-label="Adicionar uma amostra útil">+</button>
       </div>
     </div>
@@ -402,6 +415,8 @@
 <script src="js/logs.js"></script>
 <script src="js/contas.js"></script>
 <script src="js/telas.js"></script>
+<script src="js/gravura.js"></script>
+<script src="js/ato-ii.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
